@@ -1222,6 +1222,37 @@ public class ClashRoyaleApiClient(HttpClient http, IMemoryCache cache) : IClashR
         });
     }
 
+    public async Task<List<RankedClan>> GetCountryWarTopAsync(string countryName, int limit, CancellationToken ct = default)
+    {
+        var id = await cache.GetOrCreateAsync($"location:{countryName.ToLowerInvariant()}", async entry =>
+        {
+            entry.Size = 1;
+            entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromDays(1);
+            using var resp = await http.GetAsync("locations?limit=300", ct);
+            if (!resp.IsSuccessStatusCode)
+            {
+                entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(5);
+                return (long?)null;
+            }
+            var data = await resp.Content.ReadFromJsonAsync<LocationsResponse>(cancellationToken: ct);
+            return data?.Items?.FirstOrDefault(l => l.IsCountry
+                && string.Equals(l.Name, countryName, StringComparison.OrdinalIgnoreCase))?.Id;
+        });
+        if (id is null) return [];
+        var items = await GetWarRankingsAsync(id.Value.ToString(), ct) ?? [];
+        return items.Take(Math.Clamp(limit, 1, 1000)).Select(x => new RankedClan
+        {
+            Tag = x.Tag,
+            Name = x.Name,
+            Rank = x.Rank,
+            PreviousRank = x.PreviousRank,
+            WarTrophies = x.ClanScore,
+            Members = x.Members,
+        }).ToList();
+    }
+
+    private record LocationsResponse([property: JsonPropertyName("items")] List<LocationResponse>? Items);
+
     private record RankingsResponse([property: JsonPropertyName("items")] List<RankingItem>? Items);
 
     private record RankingItem(

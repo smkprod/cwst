@@ -71,4 +71,42 @@ public class OwnerBroadcastUseCase(
 
         return new BroadcastResult(sentDm, sentChats, failedDm, failedChats);
     }
+
+    /// <summary>
+    /// Объявление с кнопкой - например, о новом челлендже: текст и кнопка в приложение,
+    /// в ЛС привязанным и/или во все чаты кланов.
+    /// </summary>
+    public async Task<BroadcastResult> AnnounceAsync(string text, IReadOnlyList<IReadOnlyList<BotButton>> rows,
+        bool toDm, bool toChats, CancellationToken ct = default)
+    {
+        int sentDm = 0, sentChats = 0, failedDm = 0, failedChats = 0;
+        if (toDm)
+        {
+            var ids = (await players.GetAllLinkedAsync(ct))
+                .Where(p => p.TelegramUserId is not null)
+                .Select(p => p.TelegramUserId!.Value)
+                .Distinct();
+            foreach (var id in ids)
+            {
+                DmResult r;
+                try { r = await notifier.SendDmAsync(id, text, rows, ct: ct); }
+                catch { r = new DmResult(null, false); }
+                if (r.MessageId is not null) sentDm++; else failedDm++;
+                await Task.Delay(SendGap, ct);
+            }
+        }
+        if (toChats)
+        {
+            foreach (var clan in await clans.GetAllAsync(ct))
+            {
+                if (clan.TelegramChatId == 0) continue;
+                bool ok;
+                try { ok = await notifier.SendToChatWithButtonsAsync(clan.TelegramChatId, text, rows, clan.TelegramMessageThreadId, ct); }
+                catch { ok = false; }
+                if (ok) sentChats++; else failedChats++;
+                await Task.Delay(SendGap, ct);
+            }
+        }
+        return new BroadcastResult(sentDm, sentChats, failedDm, failedChats);
+    }
 }

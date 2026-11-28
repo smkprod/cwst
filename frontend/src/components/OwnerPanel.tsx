@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api, ApiError, adminClan } from '../lib/api'
-import type { OwnerEngagement, OwnerFeedback, OwnerFunnel, FunnelTotals, MenuTab, BroadcastTarget, Moderator, OwnerClan, OwnerClanDetail, OwnerPlus, OwnerJar, OwnerChallenge, OwnerFoundPlayer, OwnerSponsor, OwnerStats, ServiceIdentity, ServicePermission, SponsorSales, TopStatus, CampaignFunnel } from '../types'
+import type { OwnerEngagement, OwnerFeedback, OwnerFunnel, FunnelTotals, MenuTab, BroadcastTarget, Moderator, OwnerClan, OwnerClanDetail, OwnerPlus, OwnerJar, ClanProspect, OwnerChallenge, OwnerFoundPlayer, OwnerSponsor, OwnerStats, ServiceIdentity, ServicePermission, SponsorSales, TopStatus, CampaignFunnel } from '../types'
 
 /** «Можно ли мне вот это». Прокидывается вниз, чтобы правила жили в одном месте. */
 type Can = (p: ServicePermission) => boolean
@@ -35,7 +35,7 @@ function Stars({ n }: { n: number }) {
   return <span className="ow-stars">{n}<Icon name="star" size={12} /></span>
 }
 
-type Section = 'overview' | 'clans' | 'find' | 'broadcast' | 'channel' | 'moderators' | 'plus' | 'sponsors' | 'settings' | 'top' | 'campaigns' | 'studio'
+type Section = 'overview' | 'clans' | 'prospects' | 'find' | 'broadcast' | 'channel' | 'moderators' | 'plus' | 'sponsors' | 'settings' | 'top' | 'campaigns' | 'studio'
 type ClanFilter = 'all' | 'silent'
 
 /** Сколько дней назад (для «активность» и «подключён»). null — даты нет. */
@@ -88,6 +88,7 @@ export function OwnerPanel({ me }: { me: ServiceIdentity }) {
     { key: 'clans', icon: 'castle', tone: 'violet', label: `Кланы · ${clans.length}`, hint: 'Список, вход в клан, удаление' },
     // Личные данные — только владельцу
     ...(me.role === 'owner' ? [{ key: 'find', icon: 'search', tone: 'blue', label: 'Найти игрока', hint: 'Telegram по тегу из игры' } as Item] : []),
+    ...(can('Broadcast') ? [{ key: 'prospects', icon: 'target', tone: 'green', label: 'Поиск кланов', hint: 'Топ страны с Telegram — кому предложить бота' } as Item] : []),
     ...(can('Broadcast') ? [{ key: 'broadcast', icon: 'megaphone', tone: 'orange', label: 'Рассылка', hint: 'Текст и скрины всем' } as Item] : []),
     ...(can('Broadcast') ? [{ key: 'channel', icon: 'send', tone: 'blue', label: 'Канал', hint: 'Автопосты, новости CR, черновики' } as Item] : []),
     ...(can('Sponsors') ? [{ key: 'plus', icon: 'gem', tone: 'violet', label: 'Плюс', hint: 'Цены, продажи, трекер' } as Item] : []),
@@ -145,6 +146,7 @@ export function OwnerPanel({ me }: { me: ServiceIdentity }) {
       {current.key === 'overview' && <Overview stats={stats} clans={clans} showFunnel={can('Sponsors')} />}
       {current.key === 'find' && me.role === 'owner' && <FindPlayerSection />}
       {current.key === 'clans' && <ClansSection clans={clans} onChanged={load} can={can} t={t} />}
+      {current.key === 'prospects' && can('Broadcast') && <ProspectsSection />}
       {current.key === 'broadcast' && can('Broadcast') && (
         <BroadcastBox dmCount={stats.usersReachableByDm} chatCount={stats.chatsWithBot} t={t} />
       )}
@@ -1365,6 +1367,8 @@ function ChallengeSettings({ t }: { t: Translations }) {
   const [busy, setBusy] = useState(false)
   const [saved, setSaved] = useState(false)
   const [fresh, setFresh] = useState(false)
+  // Новый челлендж - сразу объявление: в чаты кланов, в личку или везде
+  const [announce, setAnnounce] = useState<'' | 'chats' | 'dm' | 'both'>('both')
   const [giftNote, setGiftNote] = useState<string | null>(null)
 
   const restore = async (id: string) => {
@@ -1402,6 +1406,7 @@ function ChallengeSettings({ t }: { t: Translations }) {
         endUtc: new Date(end).toISOString(),
         newEvent: fresh,
         rule,
+        announce: fresh && announce ? announce : undefined,
       })
       setCur(prev => ({ ...c, participants: fresh ? 0 : prev?.participants, others: prev?.others }))
       setFresh(false)
@@ -1447,6 +1452,17 @@ function ChallengeSettings({ t }: { t: Translations }) {
         <input type="checkbox" checked={fresh} onChange={e => { setFresh(e.target.checked); setSaved(false) }} />
         <span className="small">Начать новый челлендж с пустой таблицей</span>
       </label>
+      {fresh && (
+        <>
+          <label className="muted small">Сразу разослать объявление с кнопкой «Участвовать»</label>
+          <select className="search-input" value={announce} onChange={e => setAnnounce(e.target.value as typeof announce)}>
+            <option value="both">Всем: в чаты кланов и в личку</option>
+            <option value="chats">Только в чаты кланов</option>
+            <option value="dm">Только в личку</option>
+            <option value="">Не рассылать</option>
+          </select>
+        </>
+      )}
       <button className="btn btn-ghost" disabled={busy || !start || !end} onClick={save}>{saved ? <Icon name="check" size={16} /> : o.chSave}</button>
       {cur.giftPlus
         ? <span className="small">{o.chGiftOn}</span>
@@ -1867,6 +1883,93 @@ function PlusSection({ t }: { t: Translations }) {
         </div>
       )}
     </>
+  )
+}
+
+const COUNTRY_NAMES: Record<string, string> = {
+  Ukraine: 'Украина', Russia: 'Россия', Kazakhstan: 'Казахстан', Belarus: 'Беларусь', Poland: 'Польша', Germany: 'Германия',
+}
+
+/**
+ * Поиск кланов: топ страны по КВ-трофеям и контакты из описаний. Глава, у которого
+ * в описании открытый Telegram, - тот, кому можно написать и предложить бота.
+ */
+function ProspectsSection() {
+  const [country, setCountry] = useState('Ukraine')
+  const [countries, setCountries] = useState<string[]>(Object.keys(COUNTRY_NAMES))
+  const [list, setList] = useState<ClanProspect[] | null>(null)
+  const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading')
+  const [onlyTg, setOnlyTg] = useState(true)
+  const [hideOurs, setHideOurs] = useState(true)
+
+  useEffect(() => {
+    let alive = true
+    setState('loading')
+    api.ownerProspects(country)
+      .then(r => { if (!alive) return; setList(r.clans); setCountries(r.countries); setState('ready') })
+      .catch(() => { if (alive) setState('error') })
+    return () => { alive = false }
+  }, [country])
+
+  const shown = (list ?? []).filter(c => (!onlyTg || c.contacts.length > 0) && (!hideOurs || !c.connected))
+  const withTg = (list ?? []).filter(c => c.contacts.some(x => x.kind !== 'discord')).length
+
+  const copyAll = async () => {
+    const text = shown.map(c => `${c.rank}. ${c.name} ${c.tag} — ${c.contacts.map(x => x.url).join(' ') || 'нет контактов'}`).join('\n')
+    if (await copyText(text)) hapticNotify('success')
+  }
+
+  return (
+    <div className="card">
+      <SectionHead icon="target" tone="green" title="Поиск кланов"
+        info={<p>Топ-100 кланов страны по КВ-трофеям из официального рейтинга. Контакты взяты из описаний кланов: «tg» — явная ссылка или «тг: ник», «@?» — просто ник в описании (обычно Telegram, но бывает и Instagram). Список обновляется раз в 6 часов.</p>} />
+      <div className="stc-rules" style={{ marginBottom: 8 }}>
+        {countries.map(c => (
+          <button key={c} type="button" className={`stc-rule ${country === c ? 'stc-rule-on' : ''}`} onClick={() => { haptic('light'); setCountry(c) }}>
+            <span>{COUNTRY_NAMES[c] ?? c}</span>
+          </button>
+        ))}
+      </div>
+      <label className="adm-switch-row">
+        <input type="checkbox" checked={onlyTg} onChange={e => setOnlyTg(e.target.checked)} />
+        <span className="small">Только с контактами</span>
+      </label>
+      <label className="adm-switch-row">
+        <input type="checkbox" checked={hideOurs} onChange={e => setHideOurs(e.target.checked)} />
+        <span className="small">Скрыть кланы, которые уже с ботом</span>
+      </label>
+      {state === 'loading' && <p className="muted small">Собираю рейтинг и описания кланов… до минуты</p>}
+      {state === 'error' && <p className="muted small">Не получилось загрузить рейтинг</p>}
+      {state === 'ready' && list && (
+        <>
+          <p className="muted small">В топ-{list.length}: с Telegram — {withTg}, уже с ботом — {list.filter(c => c.connected).length}. Показано {shown.length}.</p>
+          {shown.length > 0 && <button className="btn btn-ghost" onClick={copyAll}><Icon name="copy" size={15} /> Скопировать список</button>}
+          <ul className="owner-list adm-prospects">
+            {shown.map(c => (
+              <li key={c.tag} className="adm-prospect">
+                <div className="adm-prospect-head">
+                  <span className="adm-prospect-rank">#{c.rank}</span>
+                  <b>{c.name}</b>
+                  {c.connected && <span className="adm-prospect-ours">с ботом</span>}
+                </div>
+                <span className="muted small">{c.tag} · {c.warTrophies.toLocaleString()} КВ-трофеев · {c.members}/50</span>
+                {c.contacts.length > 0 && (
+                  <div className="adm-prospect-links">
+                    {c.contacts.map(x => (
+                      <button key={x.url} className={`adm-prospect-link adm-prospect-${x.kind === 'discord' ? 'dc' : x.kind === 'tg?' ? 'maybe' : 'tg'}`}
+                        onClick={() => { haptic('light'); if (x.kind === 'discord') openExternalLink(x.url); else openTelegramLink(x.url) }}>
+                        <Icon name={x.kind === 'discord' ? 'chat' : 'send'} size={13} /> {x.label}{x.kind === 'tg?' ? ' ?' : ''}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {c.description && <p className="muted small adm-prospect-desc">{c.description}</p>}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
   )
 }
 

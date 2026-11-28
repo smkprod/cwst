@@ -199,7 +199,82 @@ public class CardRenderer(IWebHostEnvironment env, IHttpClientFactory http, IMem
             ("4/4", "колоды сыграны"),
             ("0", "поражений"),
             ("225", "медалей за бой"));
-    });
+    }, sunset: true);
+
+    public const int SummaryHeight = 470;
+
+    /// <summary>
+    /// Итог дня или недели КВ для чата клана: закатный фон, плашка, большое число,
+    /// три плитки и тройка лучших. Всё содержимое приходит готовым - карточка только рисует.
+    /// </summary>
+    public byte[] RenderSummary(ClanWarTracker.Application.Notifications.SummaryCard m, string botName)
+    {
+        using var surface = SKSurface.Create(new SKImageInfo(Width, SummaryHeight));
+        var canvas = surface.Canvas;
+        Background(canvas, SummaryHeight);
+        if (_achievementBg is not null)
+        {
+            using var img = new SKPaint { IsAntialias = true, Color = SKColors.White.WithAlpha(150) };
+            canvas.DrawImage(_achievementBg, new SKRect(0, 0, Width, Width * 360f / 800f), img);
+        }
+        using (var veil = new SKPaint { IsAntialias = true })
+        {
+            veil.Shader = SKShader.CreateLinearGradient(
+                new SKPoint(0, 0), new SKPoint(0, SummaryHeight),
+                [new SKColor(8, 8, 20, 170), new SKColor(8, 8, 20, 150), new SKColor(8, 8, 20, 240)],
+                [0f, 0.4f, 0.8f], SKShaderTileMode.Clamp);
+            canvas.DrawRect(new SKRect(0, 0, Width, SummaryHeight), veil);
+        }
+
+        Header(canvas, m.Title, m.Subtitle, botName, SummaryHeight);
+
+        using var p = new SKPaint { IsAntialias = true };
+        var badgeFont = new SKFont(_medium, 15);
+        var badgeText = Clean(m.Badge).ToUpperInvariant();
+        var bw = badgeFont.MeasureText(badgeText) + 36;
+        var badge = new SKRect(Pad, 110, Pad + bw, 144);
+        p.Color = Gold.WithAlpha(38);
+        canvas.DrawRoundRect(badge, 17, 17, p);
+        p.Color = Gold;
+        canvas.DrawText(badgeText, Pad + 18, badge.MidY + 6, badgeFont, p);
+
+        HeroAt(canvas, Clean(m.Big), Clean(m.BigLabel), 196, 226);
+        Tiles(canvas, m.Tiles.Take(3).Select(t => (Clean(t.Value), Clean(t.Label))).ToArray());
+
+        // Тройка лучших: строки с медалью-кружком, именем и числом справа
+        var medal = new[] { Gold, SKColor.Parse("#c9d3e6"), SKColor.Parse("#e09a5b") };
+        var rowFont = new SKFont(_medium, 21);
+        var numFont = new SKFont(_display, 22);
+        for (var i = 0; i < Math.Min(3, m.Top.Count); i++)
+        {
+            var y = 352 + i * 36f;
+            p.Color = medal[i].WithAlpha(60);
+            p.MaskFilter = SKMaskFilter.CreateBlur(SKBlurStyle.Normal, 5);
+            canvas.DrawCircle(Pad + 12, y - 7, 12, p);
+            p.MaskFilter = null;
+            p.Color = medal[i];
+            canvas.DrawCircle(Pad + 12, y - 7, 11, p);
+            p.Color = new SKColor(20, 16, 40);
+            canvas.DrawText((i + 1).ToString(), Pad + 12, y - 1, SKTextAlign.Center, new SKFont(_display, 15), p);
+
+            p.Color = Ink;
+            canvas.DrawText(Fit(Clean(m.Top[i].Name), rowFont, ContentWidth - 220), Pad + 36, y, rowFont, p);
+            p.Color = Gold;
+            canvas.DrawText(Clean(m.Top[i].Value), Width - Pad, y, SKTextAlign.Right, numFont, p);
+        }
+
+        using (var line = new SKPaint { IsAntialias = true })
+        {
+            line.Shader = SKShader.CreateLinearGradient(
+                new SKPoint(0, 0), new SKPoint(Width, 0),
+                [Gold, Gold.WithAlpha(0)], [0f, 1f], SKShaderTileMode.Clamp);
+            canvas.DrawRect(new SKRect(0, SummaryHeight - 5, Width, SummaryHeight), line);
+        }
+
+        using var image = surface.Snapshot();
+        using var data = image.Encode(SKEncodedImageFormat.Jpeg, 90);
+        return data.ToArray();
+    }
 
     /// <summary>Колода: восемь карт настоящими артами — ради этого картинки и затевались.</summary>
     /// <summary>
@@ -401,12 +476,23 @@ public class CardRenderer(IWebHostEnvironment env, IHttpClientFactory http, IMem
     /// <summary>
     /// Общий каркас: фон, арт справа, содержимое, золотая полоса и кодирование.
     /// </summary>
-    private byte[] Draw(string? artUrl, int height, Action<SKCanvas> body)
+    private byte[] Draw(string? artUrl, int height, Action<SKCanvas> body, bool sunset = false)
     {
         using var surface = SKSurface.Create(new SKImageInfo(Width, height));
         var canvas = surface.Canvas;
 
         Background(canvas, height);
+        // Праздничные карточки - на закатном фоне наград: в чате их видно издалека
+        if (sunset && _achievementBg is not null)
+        {
+            canvas.DrawImage(_achievementBg, new SKRect(0, 0, Width, height));
+            using var veil = new SKPaint { IsAntialias = true };
+            veil.Shader = SKShader.CreateLinearGradient(
+                new SKPoint(0, 0), new SKPoint(0, height),
+                [new SKColor(8, 8, 20, 180), new SKColor(8, 8, 20, 110), new SKColor(8, 8, 20, 220)],
+                [0f, 0.45f, 1f], SKShaderTileMode.Clamp);
+            canvas.DrawRect(new SKRect(0, 0, Width, height), veil);
+        }
         if (artUrl is not null) ArtPanel(canvas, Icon(artUrl));
         body(canvas);
 

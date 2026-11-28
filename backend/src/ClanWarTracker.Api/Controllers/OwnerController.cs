@@ -50,8 +50,9 @@ public class OwnerController(
 {
     /// <param name="NewEvent">Начать новый челлендж с пустой таблицей. Без него правка времени
     /// оставляет тех же участников.</param>
+    /// <param name="Announce">Разослать объявление о новом челлендже: chats, dm или both; пусто - не рассылать.</param>
     public record ChallengeRequest(string? Title, string? Prize, DateTime StartUtc, DateTime EndUtc, bool NewEvent = false,
-        string? Rule = null);
+        string? Rule = null, string? Announce = null);
     public record ChallengeRestoreRequest(string EventId);
 
     /// <summary>GET /api/owner/challenge — текущий челлендж и сколько вступило.</summary>
@@ -159,7 +160,19 @@ public class OwnerController(
         var rule = req.NewEvent || !started ? ChallengeRules.Normalize(req.Rule) : ChallengeRules.Normalize(current.Rule);
         var e = current with { Id = id, Title = title, Prize = prize, StartUtc = start, EndUtc = end, GiftPlus = !req.NewEvent && current.GiftPlus, Rule = rule };
         await challenge.SaveAsync(e, ct);
-        return Ok(new { e.Id, e.Title, e.Prize, e.StartUtc, e.EndUtc, status = e.Status(DateTime.UtcNow), rule });
+
+        // Новый челлендж - сразу объявление всем, кого выбрал владелец, с кнопкой в приложение
+        var announce = req.Announce?.ToLowerInvariant();
+        var announced = false;
+        if (req.NewEvent && announce is "chats" or "dm" or "both"
+            && await DenyAsync(ServicePermission.Broadcast, ct) is null)
+        {
+            var text = ChallengeRules.Announcement(title, prize, rule, start, end);
+            var rows = new List<IReadOnlyList<BotButton>> { new[] { new BotButton("🏆 Участвовать", Url: "startapp:challenge") } };
+            StartAnnounce(text, rows, announce is "dm" or "both", announce is "chats" or "both");
+            announced = true;
+        }
+        return Ok(new { e.Id, e.Title, e.Prize, e.StartUtc, e.EndUtc, status = e.Status(DateTime.UtcNow), rule, announced });
     }
 
     public record PlusSettingsRequest(bool Paywall, int Price7, int Price30);
@@ -328,6 +341,27 @@ public class OwnerController(
     /// ждёт ответа, и раньше обрыв запроса останавливал её на полпути. Итог приходит
     /// владельцу в личку.
     /// </summary>
+    /// <summary>Объявление с кнопкой в фоне - как рассылка, с отчётом владельцу в личку.</summary>
+    private void StartAnnounce(string text, IReadOnlyList<IReadOnlyList<BotButton>> rows, bool toDm, bool toChats)
+    {
+        var ownerId = (long)HttpContext.Items["TelegramUserId"]!;
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                using var scope = scopes.CreateScope();
+                var r = await scope.ServiceProvider.GetRequiredService<OwnerBroadcastUseCase>()
+                    .AnnounceAsync(text, rows, toDm, toChats, CancellationToken.None);
+                await scope.ServiceProvider.GetRequiredService<INotificationSender>().TrySendToUserAsync(ownerId,
+                    $"📣 Объявление о челлендже разослано: в личку {r.SentDm} (не дошло {r.FailedDm}), в чаты {r.SentChats} (не дошло {r.FailedChats}).");
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Challenge announce failed");
+            }
+        });
+    }
+
     private void StartBroadcast(string text, bool toDm, bool toChats, IReadOnlyList<string>? photoIds)
     {
         var ownerId = (long)HttpContext.Items["TelegramUserId"]!;
@@ -754,6 +788,20 @@ public class OwnerController(
         await revokePurchase.MarkRefundedAsync(payment.TelegramChargeId, ct);
         logger.LogInformation("Refunded {Stars} XTR, charge {Charge}", payment.Stars, payment.TelegramChargeId);
         return Ok(new { refunded = true });
+    }
+
+    /// <summary>
+    /// GET /api/owner/prospects?country=Ukraine&amp;limit=100 — топ кланов страны по КВ с
+    /// Telegram и Discord из описаний: кому написать, чтобы подключили бота.
+    /// </summary>
+    [HttpGet("prospects")]
+    public async Task<IActionResult> Prospects([FromQuery] string? country, [FromQuery] int? limit, CancellationToken ct)
+    {
+        if (await DenyAsync(ServicePermission.Broadcast, ct) is { } deny) return deny;
+        using var scope = scopes.CreateScope();
+        var list = await scope.ServiceProvider.GetRequiredService<ClanProspectsUseCase>()
+            .ExecuteAsync(country ?? "Ukraine", limit ?? 100, ct);
+        return Ok(new { countries = ClanProspectsUseCase.Countries, clans = list });
     }
 
     /// <summary>GET /api/owner/sponsors — действующие спонсоры.</summary>

@@ -30,6 +30,7 @@ public class ImageController(
     IMetaRepository meta,
     IPlayerBattleRepository battles,
     IPlayerRepository players,
+    IConfiguration config,
     IMemoryCache cache) : ControllerBase
 {
     /// <summary>Столько живёт нарисованная карточка. Война меняется медленнее.</summary>
@@ -162,6 +163,21 @@ public class ImageController(
             return renderer.RenderLinks(new LinksCardModel(
                 "Связи карт недели", $"Колоды топа · {from}-{to} · {window.Battles:N0} боёв".Replace(',', ' '),
                 rows, await BotNameAsync(ct)));
+        });
+
+    /// <summary>
+    /// GET /api/img/sum/{token}.jpg — итог дня или недели КВ для чата клана. Всё, что
+    /// на картинке, лежит в самом токене (его собирает воркер) и подписано ключом бота:
+    /// чужой текст в нашем оформлении по этой ссылке не нарисовать.
+    /// </summary>
+    [HttpGet("sum/{token}.jpg")]
+    public Task<IActionResult> SummaryCard(string token, CancellationToken ct) =>
+        Serve($"sum:{token}", CardTtl, async () =>
+        {
+            var key = (config["TELEGRAM_BOT_TOKEN"] ?? config["Telegram:BotToken"])?.Trim();
+            if (string.IsNullOrEmpty(key) || token.Length > 4000) return null;
+            var card = ClanWarTracker.Application.Notifications.SummaryCard.Decode(token, string.Concat(key.Where(c => !char.IsWhiteSpace(c))));
+            return card is null ? null : renderer.RenderSummary(card, await BotNameAsync(ct));
         });
 
     /// <summary>
