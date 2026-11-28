@@ -18,8 +18,16 @@ namespace ClanWarTracker.Infrastructure.News;
 /// Сама лента даёт только заголовок и пару строк анонса, поэтому для поста бот отдельно
 /// читает страницу новости целиком (ReadArticleAsync). Адреса задаёт только владелец.
 /// </summary>
-public partial class FeedReader(HttpClient http) : INewsFeedReader
+public partial class FeedReader(HttpClient http, Microsoft.Extensions.Configuration.IConfiguration config) : INewsFeedReader
 {
+    /// <summary>
+    /// Токен приложения Reddit (REDDIT_CLIENT_ID / REDDIT_CLIENT_SECRET в .env). С серверов
+    /// Reddit без авторизации отвечает 429/403: дата-центры он режет. С токеном читаем
+    /// oauth.reddit.com - там лимит 100 запросов в минуту, нам хватает с запасом.
+    /// </summary>
+    private static (string Token, DateTime Until)? _redditToken;
+    private static readonly SemaphoreSlim RedditTokenGate = new(1, 1);
+
     /// <summary>Лента или статья больше трёх мегабайт - что-то не то по ссылке.</summary>
     private const int MaxBytes = 3_000_000;
 
@@ -55,11 +63,12 @@ public partial class FeedReader(HttpClient http) : INewsFeedReader
             .ToList();
     }
 
-    private async Task<string> DownloadAsync(Uri uri, CancellationToken ct)
+    private async Task<string> DownloadAsync(Uri uri, CancellationToken ct, string? bearer = null)
     {
         using var req = new HttpRequestMessage(HttpMethod.Get, uri);
         // Reddit и часть сайтов отвечают 429/403 на запрос без внятного User-Agent
         req.Headers.UserAgent.ParseAdd(UserAgent);
+        if (bearer is not null) req.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", bearer);
         req.Headers.AcceptLanguage.ParseAdd("en");
         using var resp = await http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct);
         resp.EnsureSuccessStatusCode();
@@ -179,7 +188,12 @@ public partial class FeedReader(HttpClient http) : INewsFeedReader
     private async Task<List<NewsItem>> ReadRedditAsync(string sub, CancellationToken ct)
     {
         string json;
-        try { json = await DownloadAsync(new Uri($"https://www.reddit.com/r/{sub}/top.json?t=day&limit=25&raw_json=1"), ct); }
+        try
+        {
+            json = await RedditTokenAsync(ct) is { } token
+                ? await DownloadAsync(new Uri($"https://oauth.reddit.com/r/{sub}/top?t=day&limit=25&raw_json=1"), ct, token)
+                : await DownloadAsync(new Uri($"https://www.reddit.com/r/{sub}/top.json?t=day&limit=25&raw_json=1"), ct);
+        }
         catch (HttpRequestException)
         {
             // JSON с серверов Reddit часто режет (403 Blocked), а RSS пускает. В RSS нет
@@ -238,9 +252,53 @@ public partial class FeedReader(HttpClient http) : INewsFeedReader
     /// <summary>Сколько верхних постов топа дня берём из RSS, где апвоутов не видно.</summary>
     private const int RedditRssTop = 10;
 
+    /// <summary>Токен приложения Reddit или null, если ключей нет или Reddit его не выдал.</summary>
+    private async Task<string?> RedditTokenAsync(CancellationToken ct)
+    {
+        var id = config["REDDIT_CLIENT_ID"]?.Trim();
+        var secret = config["REDDIT_CLIENT_SECRET"]?.Trim();
+        if (string.IsNullOrEmpty(id) || string.IsNullOrEmpty(secret)) return null;
+        if (_redditToken is { } t && t.Until > DateTime.UtcNow) return t.Token;
+
+        await RedditTokenGate.WaitAsync(ct);
+        try
+        {
+            if (_redditToken is { } again && again.Until > DateTime.UtcNow) return again.Token;
+            using var req = new HttpRequestMessage(HttpMethod.Post, "https://www.reddit.com/api/v1/access_token")
+            {
+                Content = new FormUrlEncodedContent([new("grant_type", "client_credentials")]),
+            };
+            req.Headers.UserAgent.ParseAdd(UserAgent);
+            req.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic",
+                Convert.ToBase64String(Encoding.UTF8.GetBytes($"{id}:{secret}")));
+            using var resp = await http.SendAsync(req, ct);
+            if (!resp.IsSuccessStatusCode) return null;
+            using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync(ct));
+            var token = Str(doc.RootElement, "access_token");
+            if (token is null) return null;
+            var ttl = doc.RootElement.TryGetProperty("expires_in", out var e) && e.TryGetInt32(out var sec) ? sec : 3600;
+            _redditToken = (token, DateTime.UtcNow.AddSeconds(Math.Max(60, ttl - 120)));
+            return token;
+        }
+        catch (Exception) when (!ct.IsCancellationRequested) { return null; }
+        finally { RedditTokenGate.Release(); }
+    }
+
     private async Task<List<NewsItem>> ReadRedditRssAsync(string sub, CancellationToken ct)
     {
-        var text = await DownloadAsync(new Uri($"https://www.reddit.com/r/{sub}/top/.rss?t=day&limit=25"), ct);
+        string text;
+        try { text = await DownloadAsync(new Uri($"https://www.reddit.com/r/{sub}/top/.rss?t=day&limit=25"), ct); }
+        catch (HttpRequestException e) when (e.StatusCode is HttpStatusCode.TooManyRequests or HttpStatusCode.Forbidden)
+        {
+            // old.reddit иногда пускает, когда www уже режет
+            try { text = await DownloadAsync(new Uri($"https://old.reddit.com/r/{sub}/top/.rss?t=day&limit=25"), ct); }
+            catch (HttpRequestException)
+            {
+                throw new HttpRequestException(
+                    "Reddit не пускает сервер без ключа (429). Добавь REDDIT_CLIENT_ID и REDDIT_CLIENT_SECRET в .env — см. .env.example",
+                    e, e.StatusCode);
+            }
+        }
         return ParseFeed(text)
             .Take(RedditRssTop)
             .Select(i => i with
