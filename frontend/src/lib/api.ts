@@ -1,5 +1,5 @@
 import { initData } from './telegram'
-import type { Dashboard, OwnerFunnel, FeedbackMine, OwnerFeedback, LinkCandidates, OwnerEngagement, AppConfig, MenuTab, BackgroundKey, ClanDesignKey, ClanPage, PlayerPage, HallOfFame, OwnerSponsor, Moderator, ServiceIdentity, ServicePermission, BroadcastTarget, TopStatus, SponsorSales, CampaignFunnel, ClanDiscipline, ClanHistory, ClanOverview, ClanRanking, ClanStatus, ClanWarLog, DeckSuggestions, GameTournament, GlobalTop, LinkedPlayer, MyStats, NotificationSettings, NudgeResult, OwnerClan, OwnerClanDetail, OwnerStats, PlayerHistory, PlayerProfile, PlayerTournamentHistory, RaceScout, ScoutPlus, ScoutPlayerPlay, ClanHq, AiText, TrainerPlan, DailyQuests, WarPrepSummary, WarPrepMember, TournamentMode, RecruitmentCandidates, RecruitmentStatus, Achievements, WhatsNew, RespectStatus, SeasonArchive, SeasonBreakdown, SeasonStats, TopMeta, MetaDecks, BattleAnalysis, PlayerSheet, PlusStatus, OwnerPlus, JarOrder, OwnerJar, TiltProfile, Challenge, OwnerChallenge, OwnerFoundPlayer, TrackerState, MatchHistory, MatchReport, TopPlayerRow, TopPlayerDetail, DuelLeague, Tournament, TournamentSummary, WarJournal, Studio, StudioChallengeRequest, CreatorChallengeCard, ChannelState, ChannelToggle, BuilderCard, BuilderDecks, BuilderWar, BuilderQuery, DeckLab } from '../types'
+import type { Dashboard, OwnerFunnel, FeedbackMine, OwnerFeedback, LinkCandidates, OwnerEngagement, AppConfig, MenuTab, BackgroundKey, ClanDesignKey, ClanPage, PlayerPage, HallOfFame, OwnerSponsor, Moderator, ServiceIdentity, ServicePermission, BroadcastTarget, TopStatus, SponsorSales, CampaignFunnel, ClanDiscipline, ClanHistory, ClanOverview, ClanRanking, ClanStatus, ClanWarLog, DeckSuggestions, GameTournament, GlobalTop, LinkedPlayer, MyStats, NotificationSettings, NudgeResult, OwnerClan, OwnerClanDetail, OwnerStats, PlayerHistory, PlayerProfile, PlayerTournamentHistory, RaceScout, ScoutPlus, ScoutPlayerPlay, ClanHq, AiText, TrainerPlan, DailyQuests, WarPrepSummary, WarPrepMember, TournamentMode, RecruitmentCandidates, RecruitmentStatus, Achievements, WhatsNew, RespectStatus, SeasonArchive, SeasonBreakdown, SeasonStats, TopMeta, MetaDecks, BattleAnalysis, PlayerSheet, PlusStatus, OwnerPlus, JarOrder, OwnerJar, ClanProspect, TiltProfile, Challenge, OwnerChallenge, OwnerFoundPlayer, TrackerState, MatchHistory, MatchReport, TopPlayerRow, TopPlayerDetail, DuelLeague, Tournament, TournamentSummary, WarJournal, Studio, StudioChallengeRequest, CreatorChallengeCard, ChannelState, ChannelToggle, BuilderCard, BuilderDecks, BuilderWar, BuilderQuery, DeckLab } from '../types'
 
 // Адрес API вынесен в отдельный модуль: им же пользуются виджеты OBS, которым
 // нельзя тянуть сюда Telegram (см. apiBase.ts).
@@ -267,7 +267,7 @@ export const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ eventId }),
     }),
-  ownerSetChallenge: (c: { title: string | null; prize: string | null; startUtc: string; endUtc: string; newEvent?: boolean; rule?: string }) =>
+  ownerSetChallenge: (c: { title: string | null; prize: string | null; startUtc: string; endUtc: string; newEvent?: boolean; rule?: string; announce?: 'chats' | 'dm' | 'both' }) =>
     request<OwnerChallenge>('/api/owner/challenge', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -313,6 +313,8 @@ export const api = {
     }),
   jarGetOrder: (code: string) => request<JarOrder>(`/api/jar/order/${encodeURIComponent(code)}`),
   ownerGetJar: () => request<OwnerJar>('/api/owner/jar'),
+  ownerProspects: (country: string, limit = 100) =>
+    request<{ countries: string[]; clans: ClanProspect[] }>(`/api/owner/prospects?country=${encodeURIComponent(country)}&limit=${limit}`),
   ownerSetJar: (body: { on: boolean; link: string; plus7: number; plus30: number; pro: number }) =>
     request<{ saved: boolean }>('/api/owner/jar/settings', {
       method: 'POST',

@@ -791,6 +791,19 @@ export interface PlusStatus {
   jar?: { plus7: number; plus30: number; pro: number } | null
 }
 
+/** Клан из топа страны с контактами из описания - кому предложить бота. */
+export interface ClanProspect {
+  rank: number
+  tag: string
+  name: string
+  warTrophies: number
+  members: number
+  description: string | null
+  connected: boolean
+  /** tg - явная ссылка или «тг: ник»; tg? - просто @ник; discord. */
+  contacts: { kind: 'tg' | 'tg?' | 'discord'; label: string; url: string }[]
+}
+
 /** Заказ на оплату через банку: сумма, код для комментария, ссылка на банку. */
 export interface JarOrder {
   code: string

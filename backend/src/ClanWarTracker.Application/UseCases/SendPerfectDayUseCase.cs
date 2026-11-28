@@ -24,11 +24,10 @@ public class SendPerfectDayUseCase(
     private const int MaxDecksPerDay = 4;
 
     /// <summary>
-    /// Кто уже получал карточку за первый идеальный день. Ключ — тег игрока.
+    /// У кого уже был идеальный день. Ключ — тег игрока.
     ///
     /// Префикс «once:» защищает эти отметки от двухнедельной чистки: они и нужны,
-    /// чтобы помнить дольше. Забыв их, бот объявил бы первым день, который у человека
-    /// уже пятый, — и картинка, весь смысл которой в редкости, стала бы рутиной.
+    /// чтобы помнить дольше, а не две недели.
     /// </summary>
     private const string FirstPerfectKind = SentNotification.OncePrefix + "perfectday";
 
@@ -113,15 +112,15 @@ public class SendPerfectDayUseCase(
                 var phrase = jokes[StablePick(key) % jokes.Length];
                 var text = string.Format(phrase, p.Name);
 
-                // Первый идеальный день в жизни игрока — событие, и только он получает
-                // карточку. Дальше 900 остаётся поводом для шутки в чате, но перестаёт
-                // быть новостью: картинка на каждый повтор обесценила бы и её, и повод.
+                // Первый идеальный день в жизни игрока помним навсегда (отметка ниже) -
+                // по ней видно, кому повод выпал впервые.
                 var isFirstEver = !firstPerfect.Contains(p.PlayerTag);
 
                 try
                 {
                     var sentWithPhoto = false;
-                    if (isFirstEver && cardUrls.Card("perfect", p.PlayerTag) is { } photo)
+                    // Картинка - на каждый идеальный день: это лучший повод показать клану героя
+                    if (cardUrls.Card("perfect", p.PlayerTag) is { } photo)
                     {
                         sentWithPhoto = await notifier.SendPhotoToChatAsync(
                             clan.TelegramChatId, photo, text, clan.TelegramMessageThreadId, ct);

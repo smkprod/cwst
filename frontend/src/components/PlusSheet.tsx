@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { api, ApiError } from '../lib/api'
 import type { JarOrder, PlusStatus } from '../types'
 import { useShowcase } from '../lib/showcase'
-import { copyText, haptic, hapticNotify, openExternalLink, openInvoice, shareToTelegram, tg } from '../lib/telegram'
+import { copyText, haptic, hapticNotify, openExternalLink, openInvoice, openTelegramLink, shareToTelegram, tg } from '../lib/telegram'
 import { useT, type Translations } from '../lib/i18n'
 import { PLUS_CHANGED } from '../lib/plusSheet'
 import { markOfferSeen } from '../lib/funnel'
@@ -11,6 +11,9 @@ import { InfoButton } from './ui/Info'
 import { IconTile, SectionHead } from './ui/Section'
 
 export type PlusFocus = 'plus' | 'sponsor' | 'gift'
+
+/** Кому писать, чтобы купить Плюс или Клан Про картой: включаем вручную. */
+const CARD_CONTACT = 'smkprod'
 
 type Pay = 'idle' | 'opening' | 'waiting' | 'paid' | 'gifted' | 'failed'
 
@@ -173,6 +176,15 @@ export function PlusSheet({ focus, onClose }: { focus: PlusFocus; onClose: () =>
                     </div>
                   </>
                 )}
+
+                <button className="plus-card-buy" onClick={() => { haptic('light'); openTelegramLink(`https://t.me/${CARD_CONTACT}`) }}>
+                  <Icon name="wallet" size={16} />
+                  <span>
+                    <b>{p.cardBuy.replace('{contact}', CARD_CONTACT)}</b>
+                    <span className="muted small">{p.cardBuyHint}</span>
+                  </span>
+                  <Icon name="chevronRight" size={16} />
+                </button>
 
                 <div className="plus-gift-row">
                   <button className="btn btn-ghost" onClick={() => { haptic('light'); setGiftOpen(o => !o) }}><Icon name="gift" size={16} /> {p.giftBtn}</button>

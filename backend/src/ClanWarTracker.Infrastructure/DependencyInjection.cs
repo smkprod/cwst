@@ -105,7 +105,7 @@ public static class DependencyInjection
         services.AddScoped<IMonobankClient>(sp => new ClanWarTracker.Infrastructure.Monobank.MonobankClient(
             sp.GetRequiredService<IHttpClientFactory>().CreateClient("monobank"), monoToken));
         services.AddSingleton<ClanWarTracker.Application.Notifications.ICardUrls>(
-            new CardUrls(config["PUBLIC_BASE_URL"]?.Trim().TrimEnd('/')));
+            new CardUrls(config["PUBLIC_BASE_URL"]?.Trim().TrimEnd('/'), botToken));
         services.AddScoped<IClanRepository, ClanRepository>();
         services.AddScoped<IPlayerRepository, PlayerRepository>();
         services.AddScoped<IWarSnapshotRepository, WarSnapshotRepository>();
@@ -1297,8 +1297,13 @@ CREATE TABLE IF NOT EXISTS ""ServiceModerators"" (
 /// URL и без изменения адреса неделями показывал бы одну и ту же картинку. Чаще
 /// менять нельзя — сведём на нет и его кэш, и наш.
 /// </summary>
-internal sealed class CardUrls(string? baseUrl) : ClanWarTracker.Application.Notifications.ICardUrls
+internal sealed class CardUrls(string? baseUrl, string? signKey = null) : ClanWarTracker.Application.Notifications.ICardUrls
 {
+    public string? Summary(ClanWarTracker.Application.Notifications.SummaryCard card) =>
+        string.IsNullOrEmpty(baseUrl) || string.IsNullOrEmpty(signKey)
+            ? null
+            : $"{baseUrl}/api/img/sum/{ClanWarTracker.Application.Notifications.SummaryCard.Encode(card, signKey)}.jpg";
+
     public string? Card(string kind, string playerTag)
     {
         if (string.IsNullOrEmpty(baseUrl)) return null;

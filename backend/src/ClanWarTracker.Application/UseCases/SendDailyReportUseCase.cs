@@ -17,7 +17,8 @@ public class SendDailyReportUseCase(
     IClanRepository clans,
     IPlayerRepository players,
     IWarSnapshotRepository snapshots,
-    INotificationSender notifier)
+    INotificationSender notifier,
+    ICardUrls cardUrls)
 {
     /// <summary>Не репостим день, чей финальный снимок старше этого окна.</summary>
     private static readonly TimeSpan FreshnessWindow = TimeSpan.FromHours(2);
@@ -66,8 +67,17 @@ public class SendDailyReportUseCase(
 
             try
             {
-                var text = await BuildReportAsync(clan, final, settings.Text, ct);
+                var (text, card) = await BuildReportAsync(clan, final, settings.Text, ct);
                 if (text is null) continue;   // нечем посчитать день — молчим
+
+                // Сначала картинка-итог: её видно в чате издалека, текст с упоминаниями - под ней.
+                // Не дошла картинка - не беда, отчёт текстом уйдёт всё равно.
+                if (card is not null && cardUrls.Summary(card) is { } photo)
+                {
+                    try { await notifier.SendPhotoToChatAsync(clan.TelegramChatId, photo, card.Badge, clan.TelegramMessageThreadId, ct); }
+                    catch { /* без картинки */ }
+                }
+
                 await notifier.SendToChatWithAppButtonAsync(
                     clan.TelegramChatId, text, clan.TelegramMessageThreadId, html: true, ct: ct);
                 sent++;
@@ -80,15 +90,15 @@ public class SendDailyReportUseCase(
         return sent;
     }
 
-    /// <returns>Текст отчёта или null, если день посчитать нечем (нет вчерашнего снимка).</returns>
-    private async Task<string?> BuildReportAsync(Clan clan, WarSnapshot final, BotText t, CancellationToken ct)
+    /// <returns>Текст отчёта и картинка-итог; текст null, если день посчитать нечем (нет вчерашнего снимка).</returns>
+    private async Task<(string? Text, SummaryCard? Card)> BuildReportAsync(Clan clan, WarSnapshot final, BotText t, CancellationToken ct)
     {
         var dayNumber = final.PeriodIndex - 2;          // 3..6 -> 1..4
         var isWeekFinal = final.PeriodIndex >= 6;
         var isColosseum = final.PeriodType == "colosseum";
 
         // Финал недели — отдельный праздничный итог с MVP (по накопленной за неделю славе).
-        if (isWeekFinal) return BuildWeeklyRecap(final, isColosseum, t);
+        if (isWeekFinal) return (BuildWeeklyRecap(final, isColosseum, t), WeekCard(clan, final, isColosseum, t));
 
         // Слава и колоды за день считаем дельтой накопительных полей относительно
         // снимка предыдущего дня — а не берём DecksUsedToday "как есть". У CR API
@@ -103,7 +113,7 @@ public class SendDailyReportUseCase(
             ? await snapshots.GetSnapshotAsync(clan.Id, final.SeasonId, final.SectionIndex,
                 final.PeriodIndex - 1, ct)
             : null;
-        if (final.PeriodIndex > 3 && prevDay is null) return null;
+        if (final.PeriodIndex > 3 && prevDay is null) return (null, null);
         // GroupBy: у одного тега может быть несколько записей — берём первую (защита от дубль-ключа).
         var prevFameByTag = (prevDay?.Players ?? [])
             .GroupBy(p => p.PlayerTag, StringComparer.OrdinalIgnoreCase)
@@ -182,7 +192,60 @@ public class SendDailyReportUseCase(
         lines.Add("");
         lines.Add(t.FooterDay);
 
-        return string.Join("\n", lines);
+        var decks = dayResults.Sum(r => r.DecksToday);
+        var full = dayResults.Count(r => r.DecksToday >= 4);
+        var l = CardLabels.For(t);
+        var card = new SummaryCard(
+            string.Format(l.DayBadge, dayNumber), clan.Name, string.Format(l.DaySub, dayNumber),
+            dayFame.ToString("N0").Replace('\u00a0', ' ').Replace(',', ' '), l.DayBig,
+            [
+                new($"{full}/{dayResults.Count}", l.FullDecks),
+                new($"{decks}", l.Decks),
+                new(decks > 0 ? $"{dayFame / decks}" : "—", l.PerDeck),
+            ],
+            top.Select(r => new SummaryCard.Row(r.Name, r.DayFame.ToString("N0").Replace('\u00a0', ' ').Replace(',', ' '))).ToList());
+
+        return (string.Join("\n", lines), card);
+    }
+
+    private static SummaryCard WeekCard(Clan clan, WarSnapshot final, bool isColosseum, BotText t)
+    {
+        var l = CardLabels.For(t);
+        var ranked = final.Players.Where(p => p.Fame > 0).OrderByDescending(p => p.Fame).ToList();
+        var total = final.Players.Sum(p => p.Fame);
+        static string N(int n) => n.ToString("N0").Replace('\u00a0', ' ').Replace(',', ' ');
+        return new SummaryCard(
+            isColosseum ? l.ColosseumBadge : l.WeekBadge, clan.Name,
+            ranked.Count > 0 ? string.Format(l.Mvp, ranked[0].Name) : l.WeekSub,
+            N(total), l.WeekBig,
+            [
+                new($"{ranked.Count}", l.Played),
+                new(ranked.Count > 0 ? N(ranked[0].Fame) : "—", l.MvpFame),
+                new(ranked.Count > 0 ? N(total / ranked.Count) : "—", l.PerPlayer),
+            ],
+            ranked.Take(3).Select(p => new SummaryCard.Row(p.Name, N(p.Fame))).ToList());
+    }
+
+    /// <summary>Подписи картинки-итога на языке клана.</summary>
+    private sealed record CardLabels(
+        string DayBadge, string DaySub, string DayBig, string FullDecks, string Decks, string PerDeck,
+        string WeekBadge, string ColosseumBadge, string WeekSub, string Mvp, string WeekBig, string Played, string MvpFame, string PerPlayer)
+    {
+        public static CardLabels For(BotText t) =>
+            ReferenceEquals(t, BotText.Uk) ? Uk : ReferenceEquals(t, BotText.En) ? En : Ru;
+
+        private static readonly CardLabels Ru = new("Итог дня {0}", "Клановая война · день {0} из 4", "медалей клана за день",
+            "сыграли 4/4", "колод за день", "медалей за колоду",
+            "Итог недели", "Итог колизея", "Клановая война", "MVP недели — {0}", "медалей за неделю",
+            "участвовали", "у MVP", "в среднем на игрока");
+        private static readonly CardLabels Uk = new("Підсумок дня {0}", "Кланова війна · день {0} з 4", "медалей клану за день",
+            "зіграли 4/4", "колод за день", "медалей за колоду",
+            "Підсумок тижня", "Підсумок колізею", "Кланова війна", "MVP тижня — {0}", "медалей за тиждень",
+            "брали участь", "у MVP", "в середньому на гравця");
+        private static readonly CardLabels En = new("Day {0} recap", "Clan war · day {0} of 4", "clan medals today",
+            "played 4/4", "decks today", "medals per deck",
+            "Week recap", "Colosseum recap", "Clan war", "Week MVP — {0}", "medals this week",
+            "took part", "MVP medals", "average per player");
     }
 
     /// <summary>Итог недели: MVP и топ-3 по накопленной за неделю славе (final.Players.Fame —

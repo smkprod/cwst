@@ -97,6 +97,12 @@ public interface IClashRoyaleApi
     /// <summary>Профиль клана: название, описание, трофеи, требования. null — не найден.</summary>
     Task<CrClanInfo?> GetClanInfoAsync(string clanTag, CancellationToken ct = default);
 
+    /// <summary>
+    /// Топ кланов страны по КВ-трофеям (/locations/{id}/rankings/clanwars). Страна - по
+    /// английскому названию из /locations («Ukraine»). Пусто - страну не нашли или API лёг.
+    /// </summary>
+    Task<List<RankedClan>> GetCountryWarTopAsync(string countryName, int limit, CancellationToken ct = default);
+
     /// <summary>Состав клана с именами, ролями, кубками и донатом. Пустой список — ошибка API.</summary>
     Task<List<CrClanMember>> GetClanRosterAsync(string clanTag, CancellationToken ct = default);
 }
