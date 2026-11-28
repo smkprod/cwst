@@ -35,7 +35,7 @@ function Stars({ n }: { n: number }) {
   return <span className="ow-stars">{n}<Icon name="star" size={12} /></span>
 }
 
-type Section = 'overview' | 'clans' | 'prospects' | 'find' | 'broadcast' | 'channel' | 'moderators' | 'plus' | 'sponsors' | 'settings' | 'top' | 'campaigns' | 'studio'
+type Section = 'overview' | 'clans' | 'challenge' | 'prospects' | 'find' | 'broadcast' | 'channel' | 'moderators' | 'plus' | 'sponsors' | 'settings' | 'top' | 'campaigns' | 'studio'
 type ClanFilter = 'all' | 'silent'
 
 /** Сколько дней назад (для «активность» и «подключён»). null — даты нет. */
@@ -93,7 +93,8 @@ export function OwnerPanel({ me }: { me: ServiceIdentity }) {
     ...(can('Broadcast') ? [{ key: 'channel', icon: 'send', tone: 'blue', label: 'Канал', hint: 'Автопосты, новости CR, черновики' } as Item] : []),
     ...(can('Sponsors') ? [{ key: 'plus', icon: 'gem', tone: 'violet', label: 'Плюс', hint: 'Цены, продажи, трекер' } as Item] : []),
     ...(can('Sponsors') ? [{ key: 'sponsors', icon: 'crown', tone: 'gold', label: 'Клан Про', hint: 'Выдача и оплаты' } as Item] : []),
-    ...(can('AppSettings') ? [{ key: 'settings', icon: 'menu', tone: 'gray', label: 'Меню', hint: 'Нижнее меню, «Донат», челлендж' } as Item] : []),
+    ...(can('AppSettings') ? [{ key: 'challenge', icon: 'ticket', tone: 'orange', label: 'Челлендж', hint: 'Создать, приз, рассылка' } as Item] : []),
+    ...(can('AppSettings') ? [{ key: 'settings', icon: 'menu', tone: 'gray', label: 'Меню', hint: 'Нижнее меню и «Донат»' } as Item] : []),
     ...(can('AppSettings') ? [{ key: 'campaigns', icon: 'trendUp', tone: 'green', label: 'Кампании', hint: 'Реклама и ссылки' } as Item] : []),
     ...(can('Maintenance') ? [{ key: 'top', icon: 'globe', tone: 'blue', label: 'Топ', hint: 'Снимок и мета' } as Item] : []),
     // Студия и здесь: владелец без клана попадает сразу в панель, и другого входа у него нет
@@ -154,6 +155,7 @@ export function OwnerPanel({ me }: { me: ServiceIdentity }) {
       {current.key === 'plus' && can('Sponsors') && <><PlusSection t={t} /><JarSection t={t} /></>}
       {current.key === 'sponsors' && can('Sponsors') && <><SponsorSalesCard t={t} /><SponsorsSection t={t} /></>}
       {current.key === 'moderators' && can('ManageModerators') && <ModeratorsSection can={can} t={t} />}
+      {current.key === 'challenge' && can('AppSettings') && <div className="card"><ChallengeSettings t={t} /></div>}
       {current.key === 'settings' && can('AppSettings') && <TabsSection t={t} />}
       {current.key === 'top' && can('Maintenance') && <TopSection t={t} />}
       {current.key === 'campaigns' && can('AppSettings') && <CampaignsSection t={t} />}
@@ -1343,7 +1345,6 @@ function TabsSection({ t }: { t: Translations }) {
         {busy ? o.saving : o.tabsSave}
       </button>
 
-      <ChallengeSettings t={t} />
     </div>
   )
 }
@@ -1421,7 +1422,7 @@ function ChallengeSettings({ t }: { t: Translations }) {
 
   if (!cur) return null
   return (
-    <div className="tilt-rules" style={{ marginTop: 16 }}>
+    <div className="tilt-rules">
       <SectionHead className="ow-subhead" icon="ticket" tone="orange" title={o.chTitle} info={<p>{o.chHint}</p>} />
       {cur.participants !== undefined && <span className="small">{o.chParticipants.replace('{n}', String(cur.participants))}</span>}
       <label className="muted small">{o.chName}</label>
