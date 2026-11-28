@@ -48,6 +48,8 @@ services:
       ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-}
       DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
       DEEPSEEK_MODEL: ${DEEPSEEK_MODEL:-}
+      REDDIT_CLIENT_ID: ${REDDIT_CLIENT_ID:-}
+      REDDIT_CLIENT_SECRET: ${REDDIT_CLIENT_SECRET:-}
       DOTNET_gcServer: "0"
     depends_on:
       db:
@@ -75,6 +77,8 @@ services:
       ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-}
       DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
       DEEPSEEK_MODEL: ${DEEPSEEK_MODEL:-}
+      REDDIT_CLIENT_ID: ${REDDIT_CLIENT_ID:-}
+      REDDIT_CLIENT_SECRET: ${REDDIT_CLIENT_SECRET:-}
       # Необязательно: оплата через банку Монобанка подтверждается сама (см. .env.example)
       MONOBANK_TOKEN: ${MONOBANK_TOKEN:-}
       # Живая карточка КВ - Telegram-виджет вместо текста на /status (см. .env.example).
