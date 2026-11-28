@@ -49,6 +49,10 @@ public partial class FeedReader(HttpClient http, Microsoft.Extensions.Configurat
         if (RedditRegex().Match(uri.Host + uri.AbsolutePath) is { Success: true } reddit)
             return await ReadRedditAsync(reddit.Groups[1].Value, ct);
 
+        // Публичный Telegram-канал - его веб-версия t.me/s/имя
+        if (TelegramFeedRegex().Match(uri.Host + uri.AbsolutePath) is { Success: true } tg)
+            return await ReadTelegramAsync(tg.Groups[1].Value, ct);
+
         var text = await DownloadAsync(uri, ct);
         var head = text.Length > 2000 ? text[..2000] : text;
         var isFeed = head.Contains("<rss", StringComparison.OrdinalIgnoreCase)
@@ -174,6 +178,74 @@ public partial class FeedReader(HttpClient http, Microsoft.Extensions.Configurat
 
     [GeneratedRegex(@"^\d{1,2}:\d{2}")]
     private static partial Regex TimecodeRegex();
+
+    /* ---------------- Telegram ---------------- */
+
+    [GeneratedRegex(@"^t\.me/s/([A-Za-z][A-Za-z0-9_]{3,31})/?$", RegexOptions.IgnoreCase)]
+    private static partial Regex TelegramFeedRegex();
+
+    [GeneratedRegex(@"<div class=""tgme_widget_message [^""]*""[^>]*data-post=""([^""]+)""", RegexOptions.IgnoreCase)]
+    private static partial Regex TgPostRegex();
+
+    [GeneratedRegex(@"<div class=""tgme_widget_message_text[^""]*""[^>]*>(.*?)</div>", RegexOptions.IgnoreCase | RegexOptions.Singleline)]
+    private static partial Regex TgTextRegex();
+
+    [GeneratedRegex(@"tgme_widget_message_(?:photo_wrap|video_thumb)[^>]*background-image:url\('([^']+)'\)", RegexOptions.IgnoreCase)]
+    private static partial Regex TgImageRegex();
+
+    [GeneratedRegex(@"<time[^>]+datetime=""([^""]+)""", RegexOptions.IgnoreCase)]
+    private static partial Regex TgTimeRegex();
+
+    [GeneratedRegex(@"<br\s*/?>", RegexOptions.IgnoreCase)]
+    private static partial Regex BrRegex();
+
+    /// <summary>Реклама и розыгрыши в чужих каналах - не новости, их не берём.</summary>
+    [GeneratedRegex(@"#?реклам|#ad\b|\berid\b|промокод|казино|casino|розыгрыш|giveaway|подпишись|подписывайтесь", RegexOptions.IgnoreCase)]
+    private static partial Regex TgAdRegex();
+
+    /// <summary>
+    /// Публичный канал по веб-версии t.me/s/имя: последние ~20 постов с текстом, картинкой и
+    /// датой. Посты без текста, рекламу и розыгрыши пропускаем - это не новости.
+    /// </summary>
+    private async Task<List<NewsItem>> ReadTelegramAsync(string channel, CancellationToken ct)
+    {
+        var html = await DownloadAsync(new Uri($"https://t.me/s/{channel}"), ct);
+        var starts = TgPostRegex().Matches(html);
+        if (starts.Count == 0 && !html.Contains("tgme_channel_info", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("Канал закрыт или не найден - нужна открытая веб-версия t.me/s/" + channel);
+
+        var list = new List<NewsItem>();
+        for (var i = 0; i < starts.Count; i++)
+        {
+            var from = starts[i].Index;
+            var to = i + 1 < starts.Count ? starts[i + 1].Index : html.Length;
+            var block = html[from..to];
+            var post = starts[i].Groups[1].Value;   // имя/123
+
+            var textMatch = TgTextRegex().Match(block);
+            if (!textMatch.Success) continue;
+            var raw = BrRegex().Replace(textMatch.Groups[1].Value, "\n");
+            var text = WebUtility.HtmlDecode(TagRegex().Replace(raw, "")).Trim();
+            if (text.Length < 40 || TgAdRegex().IsMatch(text)) continue;
+
+            var firstLine = text.Split('\n', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? text;
+            var image = TgImageRegex().Match(block) is { Success: true } im ? WebUtility.HtmlDecode(im.Groups[1].Value) : null;
+            DateTime? at = TgTimeRegex().Match(block) is { Success: true } tm
+                           && DateTimeOffset.TryParse(tm.Groups[1].Value, CultureInfo.InvariantCulture, DateTimeStyles.None, out var dto)
+                ? dto.UtcDateTime : null;
+
+            list.Add(new NewsItem(
+                Key: "tg:" + post,
+                Title: Clean(firstLine, 160),
+                Summary: text.Length <= 2500 ? text : text[..2500] + "…",
+                Link: "https://t.me/" + post,
+                ImageUrl: image,
+                PublishedUtc: at));
+        }
+        // Свежие первыми, как у остальных лент
+        list.Reverse();
+        return list;
+    }
 
     /* ---------------- Reddit ---------------- */
 
@@ -372,8 +444,8 @@ public partial class FeedReader(HttpClient http, Microsoft.Extensions.Configurat
             var hd = $"https://i.ytimg.com/vi/{videoId}/maxresdefault.jpg";
             return new NewsArticle(null, null, null, await ExistsAsync(hd, ct) ? hd : item.ImageUrl);
         }
-        // У поста Reddit текст уже есть, а страница обсуждения - это комментарии и меню
-        if (item.IsReddit) return null;
+        // У поста Reddit и Telegram текст уже есть, а их страницы - комментарии и меню
+        if (item.IsReddit || item.Key.StartsWith("tg:", StringComparison.Ordinal)) return null;
         if (!Uri.TryCreate(item.Link, UriKind.Absolute, out var uri) || (uri.Scheme != "https" && uri.Scheme != "http"))
             return null;
 

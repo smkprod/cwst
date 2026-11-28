@@ -160,8 +160,15 @@ public partial class ChannelUseCase(
     public static string NormalizeFeed(string url)
     {
         var m = RedditFeedRegex().Match(url.Trim());
-        return m.Success ? $"https://www.reddit.com/r/{m.Groups[1].Value}" : url.Trim();
+        if (m.Success) return $"https://www.reddit.com/r/{m.Groups[1].Value}";
+        // Telegram-канал: «@имя», «t.me/имя», «https://t.me/s/имя» - всё в веб-версию t.me/s/имя
+        var tg = TelegramFeedRegex().Match(url.Trim());
+        return tg.Success ? $"https://t.me/s/{tg.Groups[1].Value}" : url.Trim();
     }
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"^(?:@|(?:https?://)?(?:t|telegram)\.me/(?:s/)?)([A-Za-z][A-Za-z0-9_]{3,31})/?$",
+        System.Text.RegularExpressions.RegexOptions.IgnoreCase)]
+    private static partial System.Text.RegularExpressions.Regex TelegramFeedRegex();
 
     [System.Text.RegularExpressions.GeneratedRegex(@"^(?:https?://)?(?:www\.|old\.|m\.)?reddit\.com/r/([A-Za-z0-9_]{2,40})",
         System.Text.RegularExpressions.RegexOptions.IgnoreCase)]
@@ -890,12 +897,17 @@ public partial class ChannelUseCase(
                     continue;
                 }
 
+                // Пост из Telegram-канала - только пересказ, без ссылки на источник: подпись
+                // владелец ставит сам. Без пересказа (нейросеть не ответила) чужой текст как
+                // есть не берём - попробуем в следующий проход.
+                var fromTelegram = item.Key.StartsWith("tg:", StringComparison.Ordinal);
+                if (fromTelegram && retold is null) continue;
                 var link = isVideo ? $"[▶️ Смотреть видео]({item.Link})"
                     : item.IsReddit ? $"[Обсуждение на Reddit]({item.Link})"
                     : $"[Читать полностью]({item.Link})";
                 var title = retold?.Title ?? item.Title;
                 var text = retold is { } r
-                    ? ChannelText.Join([r.Text, "", link])
+                    ? (fromTelegram ? r.Text : ChannelText.Join([r.Text, "", link]))
                     : FallbackNews(item, article, summary, link);
                 var image = article?.ImageUrl ?? item.ImageUrl;
 

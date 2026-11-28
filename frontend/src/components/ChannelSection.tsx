@@ -42,7 +42,7 @@ function sameFeed(a: string, b: string): boolean {
 const SUGGESTED_FEEDS: { label: string; url: string }[] = [
   { label: 'Блог Supercell', url: 'https://supercell.com/en/games/clashroyale/blog/' },
   { label: 'YouTube Clash Royale', url: 'https://www.youtube.com/feeds/videos.xml?channel_id=UC_F8DoJf9MZogEOU51TpTbQ' },
-  { label: 'Reddit r/ClashRoyale', url: 'https://www.reddit.com/r/ClashRoyale' },
+  { label: 'Google Новости', url: 'https://news.google.com/rss/search?q=Clash+Royale&hl=ru&gl=UA&ceid=UA:ru' },
 ]
 
 const KIND_LABEL: Record<string, string> = {
@@ -348,7 +348,7 @@ function NewsCard({ state, onState }: Props) {
           desc="В среду вечером, накануне войны: сколько игроков готовы, кто может собрать колоды сильнее, какие карты клану качать - и кнопка «Мои колоды на КВ». Только кланам с Клан Про и подключённым чатом, раз в неделю."
           onToggle={() => flip('warprep')} />
       </div>
-      <label className="small muted">Ленты - по одной в строке</label>
+      <label className="small muted">Ленты - по одной в строке. Telegram-канал - просто @имя (только открытые каналы)</label>
       <div className="owner-bc-targets ch-suggest">
         {SUGGESTED_FEEDS.filter(f => !feeds.split('\n').some(x => sameFeed(x, f.url))).map(f => (
           <button key={f.url} className="btn-mini" onClick={() => { haptic('light'); setFeeds(v => (v.trim() ? v.trim() + '\n' : '') + f.url) }}>
