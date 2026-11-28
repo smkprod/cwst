@@ -897,15 +897,17 @@ public partial class ChannelUseCase(
                     continue;
                 }
 
-                // Пост из чужого Telegram-канала - со ссылкой на источник: пересказ без неё автору не понравится
-                var tgSource = item.Key.StartsWith("tg:", StringComparison.Ordinal) ? item.Key[3..].Split('/')[0] : null;
+                // Пост из Telegram-канала - только пересказ, без ссылки на источник: подпись
+                // владелец ставит сам. Без пересказа (нейросеть не ответила) чужой текст как
+                // есть не берём - попробуем в следующий проход.
+                var fromTelegram = item.Key.StartsWith("tg:", StringComparison.Ordinal);
+                if (fromTelegram && retold is null) continue;
                 var link = isVideo ? $"[▶️ Смотреть видео]({item.Link})"
                     : item.IsReddit ? $"[Обсуждение на Reddit]({item.Link})"
-                    : tgSource is not null ? $"Источник: [@{tgSource}]({item.Link})"
                     : $"[Читать полностью]({item.Link})";
                 var title = retold?.Title ?? item.Title;
                 var text = retold is { } r
-                    ? ChannelText.Join([r.Text, "", link])
+                    ? (fromTelegram ? r.Text : ChannelText.Join([r.Text, "", link]))
                     : FallbackNews(item, article, summary, link);
                 var image = article?.ImageUrl ?? item.ImageUrl;
 
