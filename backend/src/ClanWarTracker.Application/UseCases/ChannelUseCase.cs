@@ -878,7 +878,8 @@ public partial class ChannelUseCase(
                 var isVideo = item.VideoId is not null;
                 var summary = item.Summary is { Length: > 0 } ? item.Summary : article?.Description;
                 var retold = await translator.RetellAsync(
-                    new NewsSource(item.Title, summary, article?.Text, isVideo, item.IsReddit, item.Score), ct);
+                    new NewsSource(item.Title, summary, article?.Text, isVideo, item.IsReddit, item.Score,
+                        IsTelegram: item.Key.StartsWith("tg:", StringComparison.Ordinal)), ct);
                 if (translator.Enabled)
                 {
                     // Итог запроса - в статус панели: «работает» или почему нет (ключ, баланс)

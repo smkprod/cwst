@@ -65,7 +65,9 @@ public interface INewsFeedReader
 /// <summary>Новость целиком - то, из чего пишется пост.</summary>
 /// <param name="IsReddit">Пост с Reddit: модель решает, интересен ли он, строже, чем новость.</param>
 /// <param name="RedditScore">Его апвоуты, если известны.</param>
-public record NewsSource(string Title, string? Summary, string? Body, bool IsVideo, bool IsReddit = false, int? RedditScore = null);
+/// <param name="IsTelegram">Пост из чужого Telegram-канала: пересказ своими словами, без источника.</param>
+public record NewsSource(string Title, string? Summary, string? Body, bool IsVideo, bool IsReddit = false, int? RedditScore = null,
+    bool IsTelegram = false);
 
 /// <summary>
 /// Пост из новости по-русски для канала. Работает, только если на сервере задан ключ
