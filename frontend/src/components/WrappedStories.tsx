@@ -5,6 +5,9 @@ import { useCardArt } from '../lib/cardArt'
 import { botAppLink, haptic, hapticNotify, shareToTelegram } from '../lib/telegram'
 import type { Wrapped } from '../types'
 import { Icon } from './ui/Icon'
+import kingMe from '../assets/keepers/king-me.webp'
+import kingFoe from '../assets/keepers/king-foe.webp'
+import princess from '../assets/keepers/princess.webp'
 
 /** Сколько длится слайд, пока его не перелистнули сами. */
 const SLIDE_MS = 6500
@@ -28,7 +31,8 @@ export function WrappedHost() {
   return open ? <WrappedStories onClose={() => setOpen(false)} /> : null
 }
 
-type Slide = { key: string; tone: string; body: ReactNode }
+/** bg - арт Clash Royale за слайдом (из public/bg): медленно «наезжает», поверх - цветная дымка палитры. */
+type Slide = { key: string; tone: string; bg: string; body: ReactNode }
 
 function WrappedStories({ onClose }: { onClose: () => void }) {
   const { t, lang } = useT()
@@ -49,21 +53,29 @@ function WrappedStories({ onClose }: { onClose: () => void }) {
   }, [])
 
   const n = (x: number) => x.toLocaleString(lang === 'en' ? 'en-US' : 'ru-RU').replace(/,/g, ' ')
-  const cardArt = (name?: string | null) => (name ? art[name] : undefined)
+  // Иконка с сервера (каталог игры) надёжнее: каталог в приложении грузится отдельно и может не успеть
+  const cardArt = (name?: string | null, icon?: string | null) => icon ?? (name ? art[name] : undefined)
 
   const slides = useMemo<Slide[]>(() => {
     if (!data) return []
     const d = data
     const list: Slide[] = []
-    list.push({ key: 'intro', tone: 'violet', body: (
+    list.push({ key: 'intro', tone: 'violet', bg: 'kingdom', body: (
       <>
+        {d.topCards.length > 0 && (
+          <div className="wr-collage" aria-hidden="true">
+            {d.topCards.map((c, k) => cardArt(c.name, c.iconUrl)
+              ? <img key={c.id} className={`wr-collage-${k}`} src={cardArt(c.name, c.iconUrl)} alt="" onError={hideBroken} /> : null)}
+          </div>
+        )}
+        <img className="wr-hero wr-hero-right wr-pop" src={kingMe} alt="" />
         <span className="wr-kicker wr-in">{s.introKicker.replace('{year}', String(d.year))}</span>
         <h1 className="wr-huge wr-in wr-d1">{s.introTitle}</h1>
         <p className="wr-lead wr-in wr-d2">{d.name}{d.clanName ? ` · ${d.clanName}` : ''}</p>
         <p className="wr-sub wr-in wr-d3">{s.introHint}</p>
       </>
     ) })
-    if (d.weeks > 0) list.push({ key: 'war', tone: 'gold', body: (
+    if (d.weeks > 0) list.push({ key: 'war', tone: 'gold', bg: 'kingdomFire', body: (
       <>
         <span className="wr-kicker wr-in">{s.warKicker}</span>
         <Count className="wr-num wr-in wr-d1" to={d.fame} fmt={n} />
@@ -74,15 +86,16 @@ function WrappedStories({ onClose }: { onClose: () => void }) {
         {d.clansCount > 1 && <p className="wr-sub wr-in wr-d4">{s.warClans.replace('{n}', String(d.clansCount))}</p>}
       </>
     ) })
-    if (d.bestWeek) list.push({ key: 'best', tone: 'fire', body: (
+    if (d.bestWeek) list.push({ key: 'best', tone: 'fire', bg: 'lava', body: (
       <>
+        <div className="wr-trophy wr-pop">🏆</div>
         <span className="wr-kicker wr-in">{s.bestKicker}</span>
         <Count className="wr-num wr-in wr-d1" to={d.bestWeek.fame} fmt={n} />
         <p className="wr-lead wr-in wr-d2">{s.bestText.replace('{season}', String(d.bestWeek.seasonId)).replace('{week}', String(d.bestWeek.sectionIndex + 1))}</p>
         <p className="wr-sub wr-in wr-d3">{d.bestWeek.fame >= 3600 ? s.bestPerfect : d.bestWeek.fame >= 3000 ? s.bestGreat : s.bestOk}</p>
       </>
     ) })
-    if (d.perfectDays > 0 || d.mvpWeeks > 0) list.push({ key: 'perfect', tone: 'mint', body: (
+    if (d.perfectDays > 0 || d.mvpWeeks > 0) list.push({ key: 'perfect', tone: 'mint', bg: 'sky', body: (
       <>
         <span className="wr-kicker wr-in">{s.perfectKicker}</span>
         {d.perfectDays > 0 && <><Count className="wr-num wr-in wr-d1" to={d.perfectDays} fmt={n} /><p className="wr-lead wr-in wr-d2">{s.perfectDays}</p></>}
@@ -92,7 +105,7 @@ function WrappedStories({ onClose }: { onClose: () => void }) {
         </div>
       </>
     ) })
-    if (d.battles > 0) list.push({ key: 'battles', tone: 'blue', body: (
+    if (d.battles > 0) list.push({ key: 'battles', tone: 'blue', bg: 'arena', body: (
       <>
         <span className="wr-kicker wr-in">{s.battlesKicker}</span>
         <Count className="wr-num wr-in wr-d1" to={d.battles} fmt={n} />
@@ -103,38 +116,42 @@ function WrappedStories({ onClose }: { onClose: () => void }) {
         </div>
       </>
     ) })
-    if (d.topCard) list.push({ key: 'card', tone: 'pink', body: (
+    if (d.topCard) list.push({ key: 'card', tone: 'pink', bg: 'sunset', body: (
       <>
         <span className="wr-kicker wr-in">{s.cardKicker}</span>
         <div className="wr-card wr-pop">
-          {cardArt(d.topCard.name) ? <img src={cardArt(d.topCard.name)} alt="" onError={hideBroken} /> : <span className="wr-card-ph">🃏</span>}
+          {cardArt(d.topCard.name, d.topCard.iconUrl) ? <img src={cardArt(d.topCard.name, d.topCard.iconUrl)} alt="" onError={hideBroken} /> : <span className="wr-card-ph">🃏</span>}
         </div>
         <h2 className="wr-title wr-in wr-d2">{d.topCard.name}</h2>
         <p className="wr-lead wr-in wr-d3">{s.cardText.replace('{n}', String(d.topCard.count))}</p>
         {d.topCards.length > 1 && (
           <div className="wr-mini wr-in wr-d4">
-            {d.topCards.slice(1).map(c => cardArt(c.name) ? <img key={c.id} src={cardArt(c.name)} alt="" onError={hideBroken} /> : null)}
+            {d.topCards.slice(1).map(c => cardArt(c.name, c.iconUrl) ? <img key={c.id} src={cardArt(c.name, c.iconUrl)} alt="" onError={hideBroken} /> : null)}
           </div>
         )}
       </>
     ) })
-    if (d.nemesis) list.push({ key: 'nemesis', tone: 'blood', body: (
+    if (d.nemesis) list.push({ key: 'nemesis', tone: 'blood', bg: 'night', body: (
       <>
+        <img className="wr-hero wr-hero-right wr-pop" src={kingFoe} alt="" />
         <span className="wr-kicker wr-in">{s.nemesisKicker}</span>
+        {d.nemesisIcon && <div className="wr-card wr-card-foe wr-pop"><img src={d.nemesisIcon} alt="" onError={hideBroken} /></div>}
         <h2 className="wr-title wr-big wr-in wr-d1">{d.nemesis}</h2>
         <p className="wr-lead wr-in wr-d2">{s.nemesisText.replace('{n}', String(d.nemesisLosses))}</p>
         <p className="wr-sub wr-in wr-d3">{s.nemesisHint}</p>
       </>
     ) })
-    if (d.peakHour !== null) list.push({ key: 'hour', tone: d.peakHour < 6 || d.peakHour >= 22 ? 'night' : 'sun', body: (
+    if (d.peakHour !== null) list.push({ key: 'hour', tone: d.peakHour < 6 || d.peakHour >= 22 ? 'night' : 'sun', bg: d.peakHour < 6 || d.peakHour >= 20 ? 'night' : 'kingdomSun', body: (
       <>
+        <div className="wr-trophy wr-pop">{d.peakHour < 6 || d.peakHour >= 20 ? '🌙' : '☀️'}</div>
         <span className="wr-kicker wr-in">{s.hourKicker}</span>
         <p className="wr-num wr-in wr-d1">{String(d.peakHour).padStart(2, '0')}:00</p>
         <p className="wr-lead wr-in wr-d2">{d.peakHour < 6 ? s.hourNight : d.peakHour < 12 ? s.hourMorning : d.peakHour < 18 ? s.hourDay : s.hourEvening}</p>
       </>
     ) })
-    if (d.clanName && d.clanFame > 0) list.push({ key: 'clan', tone: 'teal', body: (
+    if (d.clanName && d.clanFame > 0) list.push({ key: 'clan', tone: 'teal', bg: 'kingdom2', body: (
       <>
+        <img className="wr-hero wr-hero-right wr-pop" src={princess} alt="" />
         <span className="wr-kicker wr-in">{s.clanKicker.replace('{clan}', d.clanName)}</span>
         <Count className="wr-num wr-in wr-d1" to={d.clanFame} fmt={n} />
         <p className="wr-lead wr-in wr-d2">{s.clanFame.replace('{weeks}', String(d.clanWeeks))}</p>
@@ -146,15 +163,16 @@ function WrappedStories({ onClose }: { onClose: () => void }) {
         {d.clanRank !== null && <p className="wr-sub wr-in wr-d4">{s.clanRank.replace('{rank}', String(d.clanRank)).replace('{of}', String(d.clanSize))}</p>}
       </>
     ) })
-    if (d.famePercentile !== null) list.push({ key: 'top', tone: 'gold', body: (
+    if (d.famePercentile !== null) list.push({ key: 'top', tone: 'gold', bg: 'kingdomSun', body: (
       <>
+        <div className="wr-trophy wr-pop">👑</div>
         <span className="wr-kicker wr-in">{s.topKicker}</span>
         <p className="wr-num wr-in wr-d1">{s.topValue.replace('{p}', String(d.famePercentile))}</p>
         <p className="wr-lead wr-in wr-d2">{s.topText.replace('{n}', String(d.players))}</p>
       </>
     ) })
     const kind = s.kinds[d.kind as keyof typeof s.kinds] ?? s.kinds.rising
-    list.push({ key: 'final', tone: 'rainbow', body: (
+    list.push({ key: 'final', tone: 'rainbow', bg: 'sunset', body: (
       <>
         <Confetti />
         <span className="wr-kicker wr-in">{s.finalKicker.replace('{year}', String(d.year))}</span>
@@ -209,7 +227,10 @@ function WrappedStories({ onClose }: { onClose: () => void }) {
   const slide = slides[i]
   return (
     <div className={`wr wr-${slide?.tone ?? 'violet'}`} role="dialog" aria-modal="true">
-      <div className="wr-bg"><i /><i /><i /><div className="wr-grain" /></div>
+      <div className="wr-bg">
+        {slide && <div key={slide.bg + slide.key} className="wr-photo" style={{ backgroundImage: `url(/bg/${slide.bg}.webp)` }} />}
+        <i /><i /><i /><div className="wr-grain" />
+      </div>
       <div className="wr-bars">
         {slides.map((x, k) => (
           <span key={x.key}><i style={{ width: `${k < i ? 100 : k === i ? progress * 100 : 0}%` }} /></span>
