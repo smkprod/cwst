@@ -791,6 +791,21 @@ export interface PlusStatus {
   jar?: { plus7: number; plus30: number; pro: number } | null
 }
 
+/** Clanify Wrapped: итоги года игрока и клана. */
+export interface WrappedWeek { seasonId: number; sectionIndex: number; clanName: string; fame: number; decks: number }
+export interface Wrapped {
+  year: number; name: string; tag: string; clanName: string | null
+  weeks: number; fame: number; decks: number; famePerDeck: number; bestWeek: WrappedWeek | null; clansCount: number
+  perfectDays: number; mvpWeeks: number; weekStreak: number
+  battles: number; wins: number; winRate: number; threeCrowns: number; bestStreak: number
+  topCard: { id: number; name: string; count: number } | null; topCards: { id: number; name: string; count: number }[]
+  nemesis: string | null; nemesisCardId: number | null; nemesisLosses: number; peakHour: number | null
+  famePercentile: number | null; players: number
+  clanFame: number; clanWeeks: number; clanBestWeek: WrappedWeek | null; clanMvp: { name: string; fame: number } | null
+  clanRank: number | null; clanSize: number; clanTop: { name: string; fame: number }[]
+  kind: string
+}
+
 /** Клан из топа страны с контактами из описания - кому предложить бота. */
 export interface ClanProspect {
   rank: number
