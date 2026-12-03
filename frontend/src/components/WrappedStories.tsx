@@ -32,7 +32,7 @@ export function WrappedHost() {
 }
 
 /** bg - арт Clash Royale за слайдом (из public/bg): медленно «наезжает», поверх - цветная дымка палитры. */
-type Slide = { key: string; tone: string; bg: string; body: ReactNode }
+type Slide = { key: string; tone: string; bg: string; body: ReactNode; share?: string }
 
 function WrappedStories({ onClose }: { onClose: () => void }) {
   const { t, lang } = useT()
@@ -189,8 +189,27 @@ function WrappedStories({ onClose }: { onClose: () => void }) {
         </button>
       </>
     ) })
-    return list
+    // Чем поделиться с каждого слайда: его главная цифра одной строкой
+    const what: Record<string, string> = {
+      intro: s.introTitle,
+      war: `${n(d.fame)} ${s.warFame}`,
+      best: d.bestWeek ? `${s.bestKicker}: ${n(d.bestWeek.fame)}` : '',
+      perfect: d.perfectDays > 0 ? `${d.perfectDays} ${s.perfectDays}` : `👑 ${d.mvpWeeks} ${s.mvpWeeks}`,
+      battles: `${n(d.battles)} ${s.battlesText} · ${d.winRate}% ${s.winRate}`,
+      card: d.topCard ? `${s.cardKicker}: ${d.topCard.name}` : '',
+      nemesis: d.nemesis ? `${s.nemesisKicker}: ${d.nemesis}` : '',
+      hour: d.peakHour !== null ? `${s.hourKicker}: ${String(d.peakHour).padStart(2, '0')}:00` : '',
+      clan: d.clanName ? `${d.clanName}: ${n(d.clanFame)} ${s.clanFame.replace('{weeks}', String(d.clanWeeks))}` : '',
+      top: d.famePercentile !== null ? `${s.topValue.replace('{p}', String(d.famePercentile))} ${s.topText.replace('{n}', String(d.players))}` : '',
+    }
+    return list.map(x => x.key === 'final' || !what[x.key] ? x
+      : { ...x, share: s.shareSlide.replace('{what}', what[x.key]).replace('{year}', String(d.year)) })
   }, [data, s, art, lang])
+
+  const shareSlide = (text: string) => {
+    haptic('medium')
+    shareToTelegram(text, botAppLink('wrapped') || undefined)
+  }
 
   // Таймер слайда: прогресс-бар растёт, в конце - следующий слайд; на последнем стоим
   useEffect(() => {
@@ -245,6 +264,14 @@ function WrappedStories({ onClose }: { onClose: () => void }) {
       {slide && (
         <div key={slide.key} className="wr-stage" onPointerDown={down} onPointerUp={up}>
           {slide.body}
+          {slide.share && (
+            // Свои pointer-события: тап по кнопке не должен листать сторис
+            <button className="wr-share-mini" aria-label={s.share}
+              onPointerDown={e => e.stopPropagation()} onPointerUp={e => e.stopPropagation()}
+              onClick={e => { e.stopPropagation(); shareSlide(slide.share!) }}>
+              <Icon name="share" size={16} /> {s.share}
+            </button>
+          )}
         </div>
       )}
     </div>

@@ -31,7 +31,7 @@
 .wr-x { width: 38px; height: 38px; border-radius: 50%; border: 0; background: rgba(0, 0, 0, 0.25); color: #fff; display: grid; place-items: center; cursor: pointer; }
 
 .wr-stage { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 10px;
-  padding: calc(80px + env(safe-area-inset-top)) 26px calc(40px + env(safe-area-inset-bottom)); max-width: 520px; margin: 0 auto; cursor: pointer; }
+  padding: calc(80px + env(safe-area-inset-top)) 26px calc(78px + env(safe-area-inset-bottom)); max-width: 520px; margin: 0 auto; cursor: pointer; }
 .wr-kicker { font-size: 13px; font-weight: 900; letter-spacing: 1.6px; text-transform: uppercase; color: var(--c); text-shadow: 0 0 14px color-mix(in srgb, var(--c) 60%, transparent); }
 .wr-huge { margin: 0; font-size: 52px; line-height: 0.98; font-weight: 900; letter-spacing: -1.5px;
   background: linear-gradient(120deg, #fff 20%, var(--c) 60%, var(--a)); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -123,7 +123,7 @@
 .wr-hero { position: absolute; z-index: 1; width: 128px; height: 128px; object-fit: cover; pointer-events: none; border-radius: 50%;
   border: 4px solid color-mix(in srgb, var(--c) 85%, #fff); box-shadow: 0 0 0 6px color-mix(in srgb, var(--a) 35%, transparent), 0 16px 36px rgba(0, 0, 0, 0.55); animation: wrPop 0.7s cubic-bezier(0.2, 1.5, 0.4, 1) 0.2s both, wrBob 4s ease-in-out 1s infinite; }
 .wr-hero-right { right: 14px; top: calc(78px + env(safe-area-inset-top)); }
-.wr-stage > *:not(.wr-hero):not(.wr-collage):not(.wr-confetti) { position: relative; z-index: 2; }
+.wr-stage > *:not(.wr-hero):not(.wr-collage):not(.wr-confetti):not(.wr-share-mini) { position: relative; z-index: 2; }
 
 /* Большой значок сверху: кубок, корона, луна */
 .wr-trophy { font-size: 64px; line-height: 1; filter: drop-shadow(0 10px 26px color-mix(in srgb, var(--a) 80%, transparent)); }
@@ -139,3 +139,12 @@
 .wr-collage-0 { left: calc(50% - 59px); bottom: 14%; animation-delay: 0.5s !important; z-index: 2; }
 .wr-collage-1 { left: 4%; bottom: 9%; rotate: -14deg; animation-delay: 0.65s !important; }
 .wr-collage-2 { right: 4%; bottom: 9%; rotate: 14deg; animation-delay: 0.8s !important; }
+
+/* «Поделиться» на каждом слайде: аккуратная стеклянная пилюля внизу справа */
+.wr-share-mini { position: absolute; z-index: 4; right: 18px; bottom: calc(22px + env(safe-area-inset-bottom));
+  display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 999px; cursor: pointer;
+  font: inherit; font-size: 13px; font-weight: 800; color: #fff;
+  background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  opacity: 0; animation: wrIn 0.6s ease 0.9s forwards; }
+.wr-share-mini:active { transform: scale(0.95); background: rgba(255, 255, 255, 0.24); }
