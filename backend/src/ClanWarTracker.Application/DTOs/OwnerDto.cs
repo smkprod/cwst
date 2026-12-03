@@ -36,7 +36,9 @@ public record OwnerStatsDto(
     int QuestPlusDays30,        // дней Плюса выдано за серии за 30 дней
 
     /// <summary>Приход по дням за последние 90 суток, от старых к свежим, без пропусков.</summary>
-    IReadOnlyList<SignupPointDto> Signups);
+    IReadOnlyList<SignupPointDto> Signups,
+    // Разные люди за 30 и 90 дней - не сумма дневных столбиков
+    int ActiveUnique30 = 0, int ActingUnique30 = 0, int ActiveUnique90 = 0, int ActingUnique90 = 0);
 
 /// <summary>
 /// Сколько пришло за один день. Дни с нулями тоже присутствуют: без них график

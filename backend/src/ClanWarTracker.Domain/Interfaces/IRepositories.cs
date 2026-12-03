@@ -235,6 +235,13 @@ public interface IActivityRepository
     /// </summary>
     Task<Dictionary<string, (int Active, int Acting)>> GetDailyAsync(string sinceDayUtc, CancellationToken ct = default);
 
+    /// <summary>
+    /// Сколько РАЗНЫХ людей заходило и что-то делало начиная с даты. Не сумма дневных:
+    /// человек, заходивший десять дней, здесь один, а в сумме по дням - десять.
+    /// Человек - аккаунт Telegram (у одного бывает несколько строк игрока).
+    /// </summary>
+    Task<(int Active, int Acting)> CountUniqueAsync(string sinceDayUtc, CancellationToken ct = default);
+
     /// <summary>Все дни активности всех игроков (игрок, день) - для удержания: кто возвращается.</summary>
     Task<List<(int PlayerId, string DayUtc)>> GetAllDaysAsync(CancellationToken ct = default);
 }

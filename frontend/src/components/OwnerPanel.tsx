@@ -231,12 +231,14 @@ function Overview({ stats, clans, showFunnel }: { stats: OwnerStats; clans: Owne
           <p>
             Активность считается с момента, когда бот начал её записывать, — за более
             ранние дни здесь нули, а не «никого не было».
+            «Разных человек» — сколько разных людей заходило за период: кто был десять дней,
+            считается один раз. «Посещений» — сумма столбиков: человек на каждый день, когда заходил.
           </p>
         }
         points={stats.signups ?? []}
         metrics={[
-          { key: 'active', label: 'Заходили', noun: 'человек' },
-          { key: 'acting', label: 'Что-то делали', noun: 'человек' },
+          { key: 'active', label: 'Заходили', noun: 'человек', unique: { 30: stats.activeUnique30 ?? 0, 90: stats.activeUnique90 ?? 0 } },
+          { key: 'acting', label: 'Что-то делали', noun: 'человек', unique: { 30: stats.actingUnique30 ?? 0, 90: stats.actingUnique90 ?? 0 } },
         ]}
       />
 

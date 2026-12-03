@@ -43,6 +43,21 @@ public class ActivityRepository(AppDbContext db) : IActivityRepository
         }
     }
 
+    public async Task<(int Active, int Acting)> CountUniqueAsync(string sinceDayUtc, CancellationToken ct = default)
+    {
+        // Строки игрока одного человека склеиваем по Telegram; без Telegram - по строке игрока
+        var rows = await (
+            from a in db.ActivityDays.AsNoTracking()
+            where string.Compare(a.DayUtc, sinceDayUtc) >= 0
+            join p in db.Players on a.PlayerId equals p.Id into pj
+            from p in pj.DefaultIfEmpty()
+            select new { Tg = p == null ? null : p.TelegramUserId, a.PlayerId, a.Actions })
+            .ToListAsync(ct);
+        var people = rows.Select(r => r.Tg ?? -r.PlayerId);
+        var acting = rows.Where(r => r.Actions > 0).Select(r => r.Tg ?? -r.PlayerId);
+        return (people.Distinct().Count(), acting.Distinct().Count());
+    }
+
     public async Task<Dictionary<string, (int Active, int Acting)>> GetDailyAsync(
         string sinceDayUtc, CancellationToken ct = default)
     {

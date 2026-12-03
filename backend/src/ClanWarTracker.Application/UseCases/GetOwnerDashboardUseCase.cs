@@ -40,6 +40,10 @@ public class GetOwnerDashboardUseCase(
         var respects7d = await respects.CountSinceAsync(week, ct);
         var quest = await DailyQuestsUseCase.StatsAsync(quests, ct);
 
+        // Окна те же, что у графика: последние 30 и 90 дней включая сегодня
+        var unique30 = await activity.CountUniqueAsync(DateOnly.FromDateTime(now.AddDays(-29)).ToString("yyyy-MM-dd"), ct);
+        var unique90 = await activity.CountUniqueAsync(DateOnly.FromDateTime(now.AddDays(-(SignupWindowDays - 1))).ToString("yyyy-MM-dd"), ct);
+
         return new OwnerStatsDto(
             TotalClans: allClans.Count,
             ChatsWithBot: allClans.Count(c => c.TelegramChatId != 0),
@@ -74,7 +78,9 @@ public class GetOwnerDashboardUseCase(
 
             Signups: DailySignups(usersDated, clansDated, now,
                 await activity.GetDailyAsync(
-                    DateOnly.FromDateTime(now.AddDays(-(SignupWindowDays - 1))).ToString("yyyy-MM-dd"), ct)));
+                    DateOnly.FromDateTime(now.AddDays(-(SignupWindowDays - 1))).ToString("yyyy-MM-dd"), ct)),
+            ActiveUnique30: unique30.Active, ActingUnique30: unique30.Acting,
+            ActiveUnique90: unique90.Active, ActingUnique90: unique90.Acting);
     }
 
     /// <summary>Окно графика прихода. 90 дней — видно и всплеск, и фон вокруг него.</summary>

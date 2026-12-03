@@ -10,6 +10,11 @@ export interface ChartMetric {
   key: 'users' | 'clans' | 'active' | 'acting'
   label: string
   noun: string
+  /**
+   * Разные люди за 30 и 90 дней - для рядов «кто заходил». Сумма столбиков у них -
+   * посещения, а не люди: заходивший десять дней в ней десять раз.
+   */
+  unique?: Record<30 | 90, number>
 }
 
 type Range = 30 | 90
@@ -66,7 +71,9 @@ export function SignupsChart(
   // сетка на круглых значениях, а верх и без того подписан значением пика.
   const top = max
   const shown = picked !== null ? bars[picked] : null
-  const noun = metrics.find(m => m.key === metric)?.noun ?? ''
+  const current = metrics.find(m => m.key === metric)
+  const noun = current?.noun ?? ''
+  const unique = current?.unique?.[range]
   const byWeekday = weekdayAverages(window, metric)
 
   return (
@@ -100,7 +107,9 @@ export function SignupsChart(
       <p className="chart-readout">
         {shown
           ? <><b>{shown.value}</b> {noun} · {shown.label}</>
-          : <>всего <b>{total}</b> {noun} за {range} дн.{max > 0 && <> · пик {max} {perBar(range)}</>}</>}
+          : unique !== undefined
+            ? <><b>{unique}</b> разных {noun} за {range} дн. · {total} посещений{max > 0 && <> · пик {max} {perBar(range)}</>}</>
+            : <>всего <b>{total}</b> {noun} за {range} дн.{max > 0 && <> · пик {max} {perBar(range)}</>}</>}
       </p>
 
       {max === 0 ? (
