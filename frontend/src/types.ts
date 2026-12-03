@@ -1020,6 +1020,11 @@ export interface OwnerStats {
   avgLinkedPerClan: number
   /** Приход по дням за 90 суток, от старых к свежим. Дни без привязок тоже здесь, с нулями. */
   signups: SignupPoint[]
+  /** Разные люди за 30 и 90 дней - не сумма дневных столбиков. */
+  activeUnique30?: number
+  actingUnique30?: number
+  activeUnique90?: number
+  actingUnique90?: number
 }
 
 export interface SignupPoint {
