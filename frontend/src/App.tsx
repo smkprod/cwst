@@ -1,5 +1,7 @@
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { useViceTheme } from './lib/vice'
+import { WrappedEntry } from './components/WrappedEntry'
+import { openWrapped } from './components/WrappedStories'
 import { Icon, type IconName } from './components/ui/Icon'
 import { IconTile } from './components/ui/Section'
 import { api, ApiError, adminClan } from './lib/api'
@@ -149,6 +151,13 @@ export default function App() {
   // Ссылка startapp=showcase - сразу витрина Плюса и спонсорства
   const openShowcase = useShowcase()
   const showcaseOpenedRef = useRef(false)
+  // Ссылка «Clanify Wrapped» (startapp=wrapped) - сразу сторис итогов года
+  const wrappedOpenedRef = useRef(false)
+  useEffect(() => {
+    if (wrappedOpenedRef.current || state.kind === 'loading' || state.kind === 'notInTelegram' || startParam !== 'wrapped') return
+    wrappedOpenedRef.current = true
+    openWrapped()
+  }, [state.kind])
   useEffect(() => {
     if (showcaseOpenedRef.current || state.kind === 'loading' || state.kind === 'notInTelegram') return
     if (startParam !== 'showcase' && startParam !== 'showcase_sponsor') return
@@ -545,6 +554,7 @@ export default function App() {
             {tab === 'profile' && (
               <div className="fade-in">
                 {/* Задания дня - первыми: повод зайти сегодня, а не когда-нибудь */}
+                {!data.viewingAsAdmin && <WrappedEntry />}
                 {!data.viewingAsAdmin && <QuestsCard />}
                 {/* Личное, что раньше стояло среди клановых карточек войны */}
                 <WhatsNewCard />

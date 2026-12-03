@@ -5,6 +5,7 @@ import { ChallengePromo } from './components/ChallengePromo'
 import { FeedbackSheet } from './components/FeedbackSheet'
 import { TipSheet } from './components/TipSheet'
 import { QuestToast } from './components/QuestsCard'
+import { WrappedHost } from './components/WrappedStories'
 import { initTelegram } from './lib/telegram'
 import { ensureBotUsername } from './lib/botUsername'
 import { LangProvider } from './lib/i18n'
@@ -28,6 +29,7 @@ import './styles/ui-ai.css'
 import './styles/ui-quests.css'
 import './styles/ui-warprep.css'
 import './styles/ui-vice.css'
+import './styles/ui-wrapped.css'
 
 initTelegram()
 
@@ -47,6 +49,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
               <FeedbackSheet />
               <TipSheet />
               <QuestToast />
+              <WrappedHost />
               <ShowcaseHost />
             </ClanModalProvider>
           </PlayerSheetProvider>

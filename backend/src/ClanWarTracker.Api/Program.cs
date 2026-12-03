@@ -38,6 +38,7 @@ builder.Services.AddScoped<ChallengeUseCase>();
 builder.Services.AddScoped<DailyQuestsUseCase>();
 builder.Services.AddScoped<JarPaymentUseCase>();
 builder.Services.AddScoped<ClanProspectsUseCase>();
+builder.Services.AddScoped<WrappedUseCase>();
 builder.Services.AddScoped<WarPrepUseCase>();
 builder.Services.AddScoped<FeedbackUseCase>();
 builder.Services.AddScoped<GetPlayerDashboardUseCase>();
