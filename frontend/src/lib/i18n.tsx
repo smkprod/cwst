@@ -2245,6 +2245,7 @@ const ru = {
     topText: 'по медалям КВ за год среди {n} игроков',
     finalKicker: 'Твой тип в {year}',
     share: 'Поделиться',
+    shareSlide: '{what} — мой Clanify Wrapped {year} 🔥 А у тебя?',
     shareText: 'Мой Clanify Wrapped: я — {kind}, {fame} медалей КВ за год. А ты?',
     kinds: {
       machine: { emoji: '🤖', title: 'Машина КВ', text: 'Ни одной пропущенной колоды. На таких кланы и держатся' },
@@ -4680,6 +4681,7 @@ const uk: Translations = {
     topText: 'за медалями КВ за рік серед {n} гравців',
     finalKicker: 'Твій тип у {year}',
     share: 'Поділитися',
+    shareSlide: '{what} — мій Clanify Wrapped {year} 🔥 А в тебе?',
     shareText: 'Мій Clanify Wrapped: я — {kind}, {fame} медалей КВ за рік. А ти?',
     kinds: {
       machine: { emoji: '🤖', title: 'Машина КВ', text: 'Жодної пропущеної колоди. На таких клани й тримаються' },
@@ -7113,6 +7115,7 @@ const en: Translations = {
     topText: 'by war medals this year among {n} players',
     finalKicker: 'Your {year} type',
     share: 'Share',
+    shareSlide: '{what} — my Clanify Wrapped {year} 🔥 What about you?',
     shareText: 'My Clanify Wrapped: I am {kind}, {fame} war medals this year. What about you?',
     kinds: {
       machine: { emoji: '🤖', title: 'War Machine', text: 'Not a single missed deck. Clans are built on players like you' },

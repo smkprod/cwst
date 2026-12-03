@@ -26,7 +26,7 @@ public class WrappedUseCase(
     private const int YearWeeks = 60;
 
     public record Week(int SeasonId, int SectionIndex, string ClanName, int Fame, int Decks);
-    public record Card(int Id, string Name, int Count);
+    public record Card(int Id, string Name, int Count, string? IconUrl);
     public record Mate(string Name, int Fame);
 
     /// <param name="Kind">Тип игрока для финального слайда: machine, sniper, owl, grinder, clutch, rookie.</param>
@@ -35,7 +35,7 @@ public class WrappedUseCase(
         int Weeks, int Fame, int Decks, double FamePerDeck, Week? BestWeek, int ClansCount,
         int PerfectDays, int MvpWeeks, int WeekStreak,
         int Battles, int Wins, int WinRate, int ThreeCrowns, int BestStreak, Card? TopCard, List<Card> TopCards,
-        string? Nemesis, int? NemesisCardId, int NemesisLosses, int? PeakHour,
+        string? Nemesis, int? NemesisCardId, string? NemesisIcon, int NemesisLosses, int? PeakHour,
         int? FamePercentile, int Players,
         int ClanFame, int ClanWeeks, Week? ClanBestWeek, Mate? ClanMvp, int? ClanRank, int ClanSize, List<Mate> ClanTop,
         string Kind);
@@ -106,7 +106,8 @@ public class WrappedUseCase(
         var cardCounts = counted
             .SelectMany(b => MetaCard.ParseDeckKey(b.DeckKey).Select(Math.Abs).Distinct())
             .GroupBy(id => id)
-            .Select(g => new Card(g.Key, catalog.GetValueOrDefault(g.Key)?.Name ?? "", g.Count()))
+            .Select(g => new Card(g.Key, catalog.GetValueOrDefault(g.Key)?.Name ?? "", g.Count(),
+                catalog.GetValueOrDefault(g.Key)?.IconUrl is { Length: > 0 } icon ? icon : null))
             .Where(c => c.Name.Length > 0)
             .OrderByDescending(c => c.Count)
             .Take(3)
@@ -116,6 +117,8 @@ public class WrappedUseCase(
             .GroupBy(b => b.OppArchetype!)
             .OrderByDescending(g => g.Count())
             .FirstOrDefault();
+
+        var nemesisCard = nemesis is null ? null : Archetypes.KeyCard(nemesis.Key, catalog);
 
         var tz = (await alertPrefs.GetAsync(tg, ct))?.TzOffsetMinutes ?? TiltMessages.DefaultTzOffsetMinutes;
         int? peakHour = counted.Count >= 10
@@ -167,7 +170,8 @@ public class WrappedUseCase(
             weeks.Values.Select(w => w.ClanName).Where(n => n.Length > 0).Distinct().Count(),
             perfectDays, mvpWeeks, streak,
             counted.Count, wins, winRate, three, bestStreak, cardCounts.FirstOrDefault(), cardCounts,
-            nemesis is null ? null : Archetypes.Label(nemesis.Key, catalog), nemesis is null ? null : Archetypes.KeyCard(nemesis.Key, catalog),
+            nemesis is null ? null : Archetypes.Label(nemesis.Key, catalog), nemesisCard,
+            nemesisCard is int nc && catalog.GetValueOrDefault(nc)?.IconUrl is { Length: > 0 } ni ? ni : null,
             nemesis?.Count() ?? 0, peakHour,
             percentile, total,
             clanFame, clanWeeks, clanBest, mvp, rank, clanSize, clanTop, kind);
