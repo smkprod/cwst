@@ -17,10 +17,14 @@ public class AdventUseCase(IAdventRepository advent, PlusAccess plus, IPlayerRep
 
     public static DateTime EndUtc => StartUtc.AddDays(Total);
 
-    /// <summary>Сколько окошек открыто → сколько дней Плюса. Даётся один раз, на этом окошке.</summary>
-    public static readonly IReadOnlyList<Milestone> Milestones = [new(5, 1), new(12, 2), new(20, 4)];
+    /// <summary>
+    /// Сколько окошек открыто → сколько дней Плюса и Clan Pro. Даётся один раз, на этом
+    /// окошке. Clan Pro - продление спонсорства игрока: без привязанного тега его не выдать.
+    /// </summary>
+    public static readonly IReadOnlyList<Milestone> Milestones =
+        [new(5, 1, 0), new(12, 2, 0), new(18, 0, 3), new(24, 4, 7)];
 
-    public record Milestone(int Count, int PlusDays);
+    public record Milestone(int Count, int PlusDays, int ProDays);
 
     public static bool Open(DateTime nowUtc) => nowUtc >= StartUtc && nowUtc < EndUtc;
 
@@ -45,9 +49,13 @@ public class AdventUseCase(IAdventRepository advent, PlusAccess plus, IPlayerRep
     }
 
     /// <param name="IsNew">Окошко открыто впервые.</param>
-    /// <param name="RewardDays">Сколько дней Плюса дали за это открытие; null - награды не было.</param>
+    /// <param name="RewardDays">Сколько дней Плюса дали за это открытие; null - не давали.</param>
     /// <param name="RewardUntil">До какого числа теперь Плюс.</param>
-    public record OpenResult(bool IsNew, int Day, int OpenedCount, int? RewardDays, DateTime? RewardUntil, List<int> Opened);
+    /// <param name="ProDays">Сколько дней Clan Pro дали; null - не давали.</param>
+    /// <param name="ProUntil">До какого числа теперь Clan Pro.</param>
+    /// <param name="ProNeedsTag">Веха с Clan Pro, но тег не привязан - выдать было некому.</param>
+    public record OpenResult(bool IsNew, int Day, int OpenedCount, int? RewardDays, DateTime? RewardUntil, List<int> Opened,
+        int? ProDays = null, DateTime? ProUntil = null, bool ProNeedsTag = false);
 
     /// <summary>Открыть окошко. null - не его день (ещё рано, уже поздно или календарь закрыт).</summary>
     public Task<OpenResult?> OpenAsync(long telegramUserId, int day, CancellationToken ct = default) =>
@@ -59,15 +67,33 @@ public class AdventUseCase(IAdventRepository advent, PlusAccess plus, IPlayerRep
 
         var isNew = await advent.TryAddAsync(telegramUserId, day, nowUtc, ct);
         var opened = await advent.GetOpenedAsync(telegramUserId, ct);
-        int? days = null;
-        DateTime? until = null;
+        int? days = null, proDays = null;
+        DateTime? until = null, proUntil = null;
+        var proNeedsTag = false;
         // Награда - ровно на окошке, которым набралась серия: вставка уникальна, такое окошко бывает один раз
         if (isNew && Milestones.FirstOrDefault(m => m.Count == opened.Count) is { } hit)
         {
             var player = await players.GetByTelegramIdAsync(telegramUserId, ct);
-            days = hit.PlusDays;
-            until = await plus.GrantAsync(telegramUserId, hit.PlusDays, Entitlement.Sources.Advent, player?.PlayerTag, 0, null, ct);
+            if (hit.PlusDays > 0)
+            {
+                days = hit.PlusDays;
+                until = await plus.GrantAsync(telegramUserId, hit.PlusDays, Entitlement.Sources.Advent, player?.PlayerTag, 0, null, ct);
+            }
+            if (hit.ProDays > 0)
+            {
+                // Отслеживаемая запись по тегу: через выборку без отслеживания продление тихо не сохранилось бы
+                var tracked = player is null ? null : await players.GetByTagAsync(player.PlayerTag, ct);
+                if (tracked is null) proNeedsTag = true;
+                else
+                {
+                    var from = tracked.SponsorUntilUtc is { } u && u > nowUtc ? u : nowUtc;
+                    tracked.SponsorUntilUtc = from.AddDays(hit.ProDays);
+                    await players.SaveChangesAsync(ct);
+                    proDays = hit.ProDays;
+                    proUntil = tracked.SponsorUntilUtc;
+                }
+            }
         }
-        return new OpenResult(isNew, day, opened.Count, days, until, opened);
+        return new OpenResult(isNew, day, opened.Count, days, until, opened, proDays, proUntil, proNeedsTag);
     }
 }

@@ -20,7 +20,25 @@ function useAdvent() {
   return data
 }
 
-/** Следующая веха серии: сколько ещё окошек до Плюса. */
+type NyT = ReturnType<typeof useT>['t']['ny']
+type Ms = AdventStatus['milestones'][number]
+
+/** «ещё 3 до +2 дн. Плюса» или «ещё 3 до Clan Pro на 7 дн.». */
+function giftText(s: NyT, m: Ms) {
+  return m.proDays > 0 ? s.nextGiftPro.replace('{d}', String(m.proDays)) : s.nextGift.replace('{d}', String(m.plusDays))
+}
+
+/** Подарок вехи коротко: «+1 дн. Плюса», «+7 дн. Clan Pro». */
+function MsGifts({ s, m }: { s: NyT; m: Ms }) {
+  return (
+    <>
+      {m.plusDays > 0 && <i>+{m.plusDays} {s.plusDays}</i>}
+      {m.proDays > 0 && <i className="ny-pro">+{m.proDays} {s.proDays}</i>}
+    </>
+  )
+}
+
+/** Следующая веха серии: сколько ещё окошек до подарка. */
 function nextMilestone(d: AdventStatus) {
   return d.milestones.find(m => m.count > d.opened.length) ?? null
 }
@@ -43,7 +61,7 @@ export function AdventBanner() {
         <b className="nyb-title">{todayOpen ? s.bannerDone : s.bannerToday.replace('{n}', String(d.today))}</b>
         <span className="nyb-sub">
           {s.progress.replace('{n}', String(d.opened.length)).replace('{total}', String(d.total))}
-          {next && <> · {s.nextGift.replace('{n}', String(next.count - d.opened.length)).replace('{d}', String(next.plusDays))}</>}
+          {next && <> · {giftText(s, next).replace('{n}', String(next.count - d.opened.length))}</>}
         </span>
       </div>
       <img className="nyb-art" src={todayOpen ? '/ny/skeletons.webp' : '/ny/prince.webp'} alt="" />
@@ -94,7 +112,7 @@ export function AdventSplash() {
             <div key={m.count} className="nys-feat">
               <b>{m.count}</b>
               <span>{s.windows}</span>
-              <i>+{m.plusDays} {s.plusDays}</i>
+              <MsGifts s={s} m={m} />
             </div>
           ))}
         </div>
@@ -133,7 +151,7 @@ export function AdventHost() {
 
   const openDoor = (day: number) => {
     if (!data || busy) return
-    if (data.opened.includes(day)) { setResult({ isNew: false, day, openedCount: data.opened.length, rewardDays: null, rewardUntil: null, opened: data.opened }); return }
+    if (data.opened.includes(day)) { setResult({ isNew: false, day, openedCount: data.opened.length, rewardDays: null, rewardUntil: null, opened: data.opened, proDays: null, proUntil: null, proNeedsTag: false }); return }
     if (day !== data.today) { haptic('light'); return }
     setBusy(true)
     haptic('heavy')
@@ -187,7 +205,7 @@ export function AdventHost() {
             {data.milestones.map(m => (
               <div key={m.count} className={`nyh-ms${data.opened.length >= m.count ? ' nyh-ms-done' : ''}`}>
                 <span>{s.milestone.replace('{n}', String(m.count))}</span>
-                <i>+{m.plusDays} {s.plusDays}</i>
+                <span className="nyh-ms-gifts"><MsGifts s={s} m={m} /></span>
               </div>
             ))}
             <p>{next ? s.rule : s.allGifts}</p>
@@ -205,6 +223,10 @@ export function AdventHost() {
             {result.rewardDays && result.rewardUntil && (
               <div className="nyr-gift"><Icon name="gift" size={18} /> {s.reward.replace('{d}', String(result.rewardDays)).replace('{date}', nyDate(result.rewardUntil, t.dateLocale))}</div>
             )}
+            {result.proDays && result.proUntil && (
+              <div className="nyr-gift nyr-gift-pro"><Icon name="crown" size={18} /> {s.proReward.replace('{d}', String(result.proDays)).replace('{date}', nyDate(result.proUntil, t.dateLocale))}</div>
+            )}
+            {result.proNeedsTag && <p className="nyr-next">{s.proNeedsTag}</p>}
             {result.isNew && <p className="nyr-next">{s.comeBack}</p>}
             <button className="ny-cta" onClick={() => { haptic('light'); setResult(null) }}>{s.ok}</button>
           </div>
