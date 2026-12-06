@@ -2317,7 +2317,7 @@ export interface AdventStatus {
   today: number
   nextUtc: string | null
   opened: number[]
-  milestones: { count: number; plusDays: number }[]
+  milestones: { count: number; plusDays: number; proDays: number }[]
   openersToday: number
   players: number
 }
@@ -2329,4 +2329,9 @@ export interface AdventOpenResult {
   rewardDays: number | null
   rewardUntil: string | null
   opened: number[]
+  /** Дни Clan Pro за веху; null - не давали. */
+  proDays: number | null
+  proUntil: string | null
+  /** Веха с Clan Pro, но тег не привязан. */
+  proNeedsTag: boolean
 }

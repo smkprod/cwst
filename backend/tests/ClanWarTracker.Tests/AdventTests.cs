@@ -49,16 +49,25 @@ public class AdventTests : IDisposable
         var uc = Build(ctx);
 
         var rewards = new List<int>();
+        var pro = new List<int>();
         for (var d = 1; d <= AdventUseCase.Total; d++)
         {
-            if (d % 6 == 0) continue; // пропуски не мешают серии
+            if (d % 10 == 0) continue; // пропуски не мешают серии
             var r = await uc.OpenAtAsync(5, d, Day(d));
             if (r!.RewardDays is { } days) { rewards.Add(days); Assert.NotNull(r.RewardUntil); }
+            if (r.ProDays is { } p) { pro.Add(p); Assert.NotNull(r.ProUntil); }
+            Assert.False(r.ProNeedsTag);
         }
         Assert.Equal([1, 2, 4], rewards);
+        Assert.Equal([3, 7], pro);
+        // Clan Pro - продление спонсорства игрока: 10 дней от первой выдачи
+        await using var check = _db.New();
+        var until = check.Players.Single(x => x.PlayerTag == "#P1").SponsorUntilUtc;
+        Assert.NotNull(until);
+        Assert.True(until > Day(18).AddDays(9));
 
         var status = await uc.StatusAtAsync(5, Day(AdventUseCase.Total));
-        Assert.Equal(AdventUseCase.Total - AdventUseCase.Total / 6, status.Opened.Count);
+        Assert.Equal(AdventUseCase.Total - AdventUseCase.Total / 10, status.Opened.Count);
         Assert.Equal(AdventUseCase.Total, status.Today);
         Assert.Null(status.NextUtc);
     }
