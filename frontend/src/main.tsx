@@ -28,14 +28,17 @@ import './styles/ui-modes.css'
 import './styles/ui-ai.css'
 import './styles/ui-quests.css'
 import './styles/ui-warprep.css'
-import './styles/ui-vice.css'
+import './styles/ui-winter.css'
 import './styles/ui-wrapped.css'
+import { applyWinterTheme } from './lib/winter'
 
 initTelegram()
 
 // Юзернейм бота нужен любой кнопке «поделиться», а не только экрану приглашения.
 // Не ждём ответа: ссылки собираются в момент нажатия, к тому времени он уже придёт.
 void ensureBotUsername()
+
+applyWinterTheme()
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
