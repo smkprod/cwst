@@ -25,7 +25,7 @@ public class AdventTests : IDisposable
     {
         Assert.Equal(0, AdventUseCase.TodayOf(AdventUseCase.StartUtc.AddMinutes(-1)));
         Assert.Equal(1, AdventUseCase.TodayOf(AdventUseCase.StartUtc));
-        Assert.Equal(24, AdventUseCase.TodayOf(AdventUseCase.EndUtc.AddMinutes(-1)));
+        Assert.Equal(AdventUseCase.Total, AdventUseCase.TodayOf(AdventUseCase.EndUtc.AddMinutes(-1)));
         Assert.Equal(0, AdventUseCase.TodayOf(AdventUseCase.EndUtc));
     }
 
@@ -49,7 +49,7 @@ public class AdventTests : IDisposable
         var uc = Build(ctx);
 
         var rewards = new List<int>();
-        for (var d = 1; d <= 24; d++)
+        for (var d = 1; d <= AdventUseCase.Total; d++)
         {
             if (d % 6 == 0) continue; // пропуски не мешают серии
             var r = await uc.OpenAtAsync(5, d, Day(d));
@@ -57,9 +57,9 @@ public class AdventTests : IDisposable
         }
         Assert.Equal([1, 2, 4], rewards);
 
-        var status = await uc.StatusAtAsync(5, Day(24));
-        Assert.Equal(20, status.Opened.Count);
-        Assert.Equal(24, status.Today);
+        var status = await uc.StatusAtAsync(5, Day(AdventUseCase.Total));
+        Assert.Equal(AdventUseCase.Total - AdventUseCase.Total / 6, status.Opened.Count);
+        Assert.Equal(AdventUseCase.Total, status.Today);
         Assert.Null(status.NextUtc);
     }
 }

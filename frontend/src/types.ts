@@ -2307,7 +2307,7 @@ export interface WarPrepMember extends WarPrepRow {
   upgrade: { name: string; iconUrl: string; level: number }[]
 }
 
-/** Новогодний календарь: 24 окошка, открыть можно только сегодняшнее. */
+/** Новогодний календарь: 26 окошек, открыть можно только сегодняшнее. */
 export interface AdventStatus {
   open: boolean
   startUtc: string
