@@ -115,7 +115,7 @@ public class SendRemindersUseCase(
                 try
                 {
                     await notifier.SendToChatAsync(clan.TelegramChatId, string.Join("\n\n", parts),
-                        clan.TelegramMessageThreadId, html: true, ct: ct);
+                        clan.PingThread, html: true, ct: ct);
                     // Сводка ушла — тегнутым тоже засчитываем «пинок» (один раз за военный день)
                     foreach (var s in taggable) nudgedTags.Add(s.PlayerTag);
                 }

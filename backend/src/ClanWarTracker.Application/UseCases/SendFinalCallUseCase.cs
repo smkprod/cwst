@@ -84,7 +84,7 @@ public class SendFinalCallUseCase(
             {
                 await notifier.SendToChatAsync(clan.TelegramChatId,
                     $"{head}{t.FinalCallTitle}\n\n{names}{more}",
-                    clan.TelegramMessageThreadId, html: true, ct: ct);
+                    clan.PingThread, html: true, ct: ct);
                 sent++;
             }
             catch

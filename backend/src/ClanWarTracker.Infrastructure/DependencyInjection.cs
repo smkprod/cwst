@@ -343,6 +343,8 @@ END $$;");
         // Тема (Topic) форума группы, куда слать напоминания/отчёты — если /setup был выполнен внутри темы.
         await db.Database.ExecuteSqlRawAsync(
             "ALTER TABLE \"Clans\" ADD COLUMN IF NOT EXISTS \"TelegramMessageThreadId\" integer;");
+        await db.Database.ExecuteSqlRawAsync(
+            "ALTER TABLE \"Clans\" ADD COLUMN IF NOT EXISTS \"PingThreadId\" integer;");
 
         // Гибкие настройки уведомлений (вкл/выкл + канал по каждому типу) в JSON.
         await db.Database.ExecuteSqlRawAsync(
