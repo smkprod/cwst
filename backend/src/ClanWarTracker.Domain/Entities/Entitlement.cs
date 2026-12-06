@@ -70,6 +70,8 @@ public class Entitlement
         public const string Quest = "quest";
         /// <summary>Оплата гривнами через банку Монобанка.</summary>
         public const string Jar = "jar";
+        /// <summary>Награда за серию окошек новогоднего календаря.</summary>
+        public const string Advent = "advent";
     }
 }
 

@@ -115,6 +115,7 @@ public static class DependencyInjection
         services.AddScoped<IWarBattleRepository, WarBattleRepository>();
         services.AddScoped<IRespectRepository, RespectRepository>();
         services.AddScoped<IActivityRepository, ActivityRepository>();
+        services.AddScoped<IAdventRepository, AdventRepository>();
         services.AddScoped<IAppOpenRepository, AppOpenRepository>();
         services.AddScoped<IFunnelRepository, FunnelRepository>();
         services.AddScoped<IFeedbackRepository, FeedbackRepository>();
@@ -345,6 +346,16 @@ END $$;");
             "ALTER TABLE \"Clans\" ADD COLUMN IF NOT EXISTS \"TelegramMessageThreadId\" integer;");
         await db.Database.ExecuteSqlRawAsync(
             "ALTER TABLE \"Clans\" ADD COLUMN IF NOT EXISTS \"PingThreadId\" integer;");
+        // Новогодний календарь: кто какие окошки открыл
+        await db.Database.ExecuteSqlRawAsync(@"
+CREATE TABLE IF NOT EXISTS ""AdventOpens"" (
+    ""Id"" serial PRIMARY KEY,
+    ""TelegramUserId"" bigint NOT NULL,
+    ""Day"" integer NOT NULL,
+    ""OpenedUtc"" timestamptz NOT NULL
+);");
+        await db.Database.ExecuteSqlRawAsync(
+            "CREATE UNIQUE INDEX IF NOT EXISTS \"IX_AdventOpens_TelegramUserId_Day\" ON \"AdventOpens\" (\"TelegramUserId\", \"Day\");");
 
         // Гибкие настройки уведомлений (вкл/выкл + канал по каждому типу) в JSON.
         await db.Database.ExecuteSqlRawAsync(

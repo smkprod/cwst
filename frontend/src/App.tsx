@@ -6,7 +6,7 @@ import { IconTile } from './components/ui/Section'
 import { api, ApiError, adminClan } from './lib/api'
 import { askDmOnce, haptic, rawStartParam, startChallengeCode, startMatchId, startParam, startToMatches } from './lib/telegram'
 import { CreatorChallengeScreen } from './components/ChallengeView'
-import { afterPromo, OPEN_CHALLENGE } from './lib/promo'
+import { afterPromo, afterSplash, OPEN_CHALLENGE } from './lib/promo'
 import { usePlusSheet } from './lib/plusSheet'
 import { useT, type Translations } from './lib/i18n'
 import type { AppConfig, ClanStatus, MenuTab, ServiceIdentity } from './types'
@@ -50,6 +50,7 @@ import { loadMode, saveMode, type AppMode } from './lib/mode'
 import { OPEN_DECKS, useQuestsSeen } from './lib/quests'
 import { QuestsCard } from './components/QuestsCard'
 import { MyWarDecksCard } from './components/WarPrep'
+import { AdventBanner } from './components/Advent'
 import { Showcase } from './components/Showcase'
 import { hiddenTabs, moreInBar, withShop } from './lib/menu'
 import { WorldTopEntry } from './components/WorldTopEntry'
@@ -182,6 +183,7 @@ export default function App() {
       // Отметка внутри таймера: если экран сменился раньше, спросим на следующем
       dmAskedRef.current = true
       afterPromo()
+        .then(afterSplash)
         .then(askDmOnce)
         .then(allowed => { if (allowed) api.dmAllowed().catch(() => { /* повторим при следующем включении */ }) })
     }, 2500)
@@ -513,6 +515,7 @@ export default function App() {
                     Остальное личное (что нового, опрос, «позови друга») живёт во вкладке «Я»:
                     здесь только клан. */}
                 <MyActionBanner status={data} />
+                {!data.viewingAsAdmin && <AdventBanner />}
                 {/* Перед войной - свои 4 колоды от штаба (Клан Про), по ссылке из бота - всегда */}
                 {!data.viewingAsAdmin && (data.periodType === 'training' || startParam === 'warprep') && <MyWarDecksCard />}
                 <StatsStrip stats={data.stats} />
@@ -552,6 +555,7 @@ export default function App() {
             {tab === 'profile' && (
               <div className="fade-in">
                 {/* Задания дня - первыми: повод зайти сегодня, а не когда-нибудь */}
+                {!data.viewingAsAdmin && <AdventBanner />}
                 {!data.viewingAsAdmin && <WrappedEntry />}
                 {!data.viewingAsAdmin && <QuestsCard />}
                 {/* Личное, что раньше стояло среди клановых карточек войны */}

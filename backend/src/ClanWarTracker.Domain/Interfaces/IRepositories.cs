@@ -762,3 +762,19 @@ public interface IChannelPostRepository
     Task SaveChangesAsync(CancellationToken ct = default);
 }
 
+
+/// <summary>Новогодний календарь: кто какие окошки открыл.</summary>
+public interface IAdventRepository
+{
+    /// <summary>Номера окошек, которые человек уже открыл.</summary>
+    Task<List<int>> GetOpenedAsync(long telegramUserId, CancellationToken ct = default);
+
+    /// <summary>Записать открытие. false - это окошко у него уже открыто.</summary>
+    Task<bool> TryAddAsync(long telegramUserId, int day, DateTime openedUtc, CancellationToken ct = default);
+
+    /// <summary>Сколько людей открыли окошко этого дня.</summary>
+    Task<int> OpenersAsync(int day, CancellationToken ct = default);
+
+    /// <summary>Сколько людей открыли хотя бы одно окошко.</summary>
+    Task<int> PlayersAsync(CancellationToken ct = default);
+}
