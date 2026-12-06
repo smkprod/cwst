@@ -205,6 +205,8 @@ public sealed class BotText
     public required string TopicOnlyAdmin { get; init; }
     public required string TopicSetToThread { get; init; }
     public required string TopicSetToChat { get; init; }
+    public required string PingTopicSet { get; init; }
+    public required string PingTopicOff { get; init; }
     public required string NudgeOnlyAdmin { get; init; }
     public required string NudgeNoWarDay { get; init; }
     public required string NudgeAllPlayed { get; init; }
@@ -776,7 +778,8 @@ public sealed class BotText
                         + "/nudge — пнуть тех, кто не отыграл (тег по @username)\n"
                         + "/bind #ТЕГ — привязать игрока к Telegram (ответом на его сообщение)\n"
                         + "/unlinked — кого ещё не привязали\n"
-                        + "/settopic — слать уведомления в эту тему (запусти внутри темы)\n\n"
+                        + "/settopic — слать уведомления в эту тему (запусти внутри темы)\n"
+                        + "/pingtopic — отметки на КВ (кто не отыграл) только в эту тему\n\n"
                         + "Участники: напишите боту /start в личку и отправьте свой тег CR.",
         OnlyInGroup = "⚠️ Команда работает только в групповом чате клана.",
         ClanNotLinked = "Клан не привязан. Сначала /setup #ТЕГ.",
@@ -800,6 +803,8 @@ public sealed class BotText
         TopicOnlyAdmin = "Менять тему для уведомлений может только админ группы.",
         TopicSetToThread = "📌 Готово! Теперь напоминания, теги и отчёты бот будет слать в эту тему.",
         TopicSetToChat = "📌 Готово! Уведомления будут приходить в общий чат (не в тему). Запусти /settopic внутри нужной темы, чтобы привязать её.",
+        PingTopicSet = "⚔️ Готово! Отметки на КВ — напоминания, «последний звонок» и «пнуть» с упоминаниями — теперь идут в эту тему. Отчёты и объявления остаются там, где были (/settopic).\nВернуть отметки обратно: /pingtopic off",
+        PingTopicOff = "⚔️ Отметки на КВ снова идут туда же, куда отчёты и объявления.",
         NudgeOnlyAdmin = "Пинать игроков может только админ группы.",
         NudgeNoWarDay = "Сейчас не день войны — пинать некого.",
         NudgeAllPlayed = "Все уже отыграли 4/4 — пинать некого 🎉",
@@ -1192,7 +1197,8 @@ public sealed class BotText
                         + "/nudge — розштовхати тих, хто не відіграв (тег за @username)\n"
                         + "/bind #ТЕГ — прив’язати гравця до Telegram (відповіддю на його повідомлення)\n"
                         + "/unlinked — кого ще не прив’язали\n"
-                        + "/settopic — слати сповіщення в цю тему (запусти всередині теми)\n\n"
+                        + "/settopic — слати сповіщення в цю тему (запусти всередині теми)\n"
+                        + "/pingtopic — відмітки на КВ (хто не відіграв) лише в цю тему\n\n"
                         + "Учасники: напишіть боту /start у приват і надішліть свій тег CR.",
         OnlyInGroup = "⚠️ Команда працює лише в груповому чаті клану.",
         ClanNotLinked = "Клан не прив’язано. Спочатку /setup #ТЕГ.",
@@ -1216,6 +1222,8 @@ public sealed class BotText
         TopicOnlyAdmin = "Змінювати тему для сповіщень може лише адмін групи.",
         TopicSetToThread = "📌 Готово! Тепер нагадування, теги та звіти бот надсилатиме в цю тему.",
         TopicSetToChat = "📌 Готово! Сповіщення надходитимуть у загальний чат (не в тему). Запусти /settopic усередині потрібної теми, щоб прив’язати її.",
+        PingTopicSet = "⚔️ Готово! Відмітки на КВ — нагадування, «останній дзвінок» і «штурхнути» зі згадками — тепер ідуть у цю тему. Звіти й оголошення лишаються там, де були (/settopic).\nПовернути відмітки назад: /pingtopic off",
+        PingTopicOff = "⚔️ Відмітки на КВ знову йдуть туди ж, куди звіти й оголошення.",
         NudgeOnlyAdmin = "Розштовхувати гравців може лише адмін групи.",
         NudgeNoWarDay = "Зараз не день війни — розштовхувати нікого.",
         NudgeAllPlayed = "Усі вже відіграли 4/4 — розштовхувати нікого 🎉",
@@ -1608,7 +1616,8 @@ public sealed class BotText
                         + "/nudge — nudge those who haven't played (tagged by @username)\n"
                         + "/bind #TAG — link a player to Telegram (reply to their message)\n"
                         + "/unlinked — who still isn't linked\n"
-                        + "/settopic — send notifications to this topic (run it inside the topic)\n\n"
+                        + "/settopic — send notifications to this topic (run it inside the topic)\n"
+                        + "/pingtopic — war pings (who hasn't played) only in this topic\n\n"
                         + "Members: message the bot /start in DM and send your CR tag.",
         OnlyInGroup = "⚠️ This command only works in the clan's group chat.",
         ClanNotLinked = "No clan linked. Run /setup #TAG first.",
@@ -1632,6 +1641,8 @@ public sealed class BotText
         TopicOnlyAdmin = "Only a group admin can change the notification topic.",
         TopicSetToThread = "📌 Done! Reminders, tags and reports will now go to this topic.",
         TopicSetToChat = "📌 Done! Notifications will go to the main chat (not a topic). Run /settopic inside a topic to bind it.",
+        PingTopicSet = "⚔️ Done! War pings — reminders, last call and nudges with mentions — now go to this topic. Reports and announcements stay where they were (/settopic).\nTo move pings back: /pingtopic off",
+        PingTopicOff = "⚔️ War pings go to the same place as reports and announcements again.",
         NudgeOnlyAdmin = "Only a group admin can nudge players.",
         NudgeNoWarDay = "It's not a war day — nobody to nudge.",
         NudgeAllPlayed = "Everyone already played 4/4 — nobody to nudge 🎉",

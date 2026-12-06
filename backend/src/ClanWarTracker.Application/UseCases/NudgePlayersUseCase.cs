@@ -101,7 +101,7 @@ public class NudgePlayersUseCase(
             {
                 await notifier.SendToChatAsync(clan.TelegramChatId,
                     $"{head}{t.NudgeChatTitle}\n\n{names}{unlinkedNote}",
-                    clan.TelegramMessageThreadId, html: true, ct: ct);
+                    clan.PingThread, html: true, ct: ct);
                 postedToChat = true;
             }
             catch

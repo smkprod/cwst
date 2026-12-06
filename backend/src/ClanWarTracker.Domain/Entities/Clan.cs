@@ -14,6 +14,15 @@ public class Clan
     /// выполнен внутри темы. Null — группа без тем или /setup выполнен в общем чате.
     /// </summary>
     public int? TelegramMessageThreadId { get; set; }
+
+    /// <summary>
+    /// Тема для отметок на КВ (/pingtopic): напоминания, «последний звонок» и «пнуть»
+    /// с упоминаниями игроков. Null - туда же, куда всё остальное.
+    /// </summary>
+    public int? PingThreadId { get; set; }
+
+    /// <summary>Куда слать сообщения с упоминаниями игроков на КВ.</summary>
+    public int? PingThread => PingThreadId ?? TelegramMessageThreadId;
     public int ReminderHoursBeforeEnd { get; set; } = 3; // отправлять за X часов до конца дня
 
     /// <summary>

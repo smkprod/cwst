@@ -929,6 +929,21 @@ public class BotUpdateHandler(
                     await Reply(msg, msg.MessageThreadId is not null ? t.TopicSetToThread : t.TopicSetToChat, ct);
                     break;
 
+                case "/pingtopic":
+                case "/отметки":
+                case "/відмітки":
+                    if (msg.Chat.Type == ChatType.Private) { await Reply(msg, t.OnlyInGroup, ct); return; }
+                    if (!await IsAdminAsync(msg, ct)) { await Reply(msg, t.TopicOnlyAdmin, ct); return; }
+                    var pingRepo = sp.GetRequiredService<IClanRepository>();
+                    var pingClan = await pingRepo.GetByChatIdAsync(msg.Chat.Id, ct);
+                    if (pingClan is null) { await Reply(msg, t.ClanNotLinked, ct); return; }
+                    // «off» - отметки обратно туда, где отчёты; иначе - в тему, где написали команду
+                    var off = arg is not null && arg.Trim().ToLowerInvariant() is "off" or "выкл" or "вимк";
+                    pingClan.PingThreadId = off ? null : msg.MessageThreadId;
+                    await pingRepo.SaveChangesAsync(ct);
+                    await Reply(msg, off || msg.MessageThreadId is null ? t.PingTopicOff : t.PingTopicSet, ct);
+                    break;
+
                 case "/nudge":
                 case "/пни":
                     if (msg.Chat.Type == ChatType.Private) { await Reply(msg, t.OnlyInGroup, ct); return; }
