@@ -4,16 +4,16 @@ using ClanWarTracker.Domain.Interfaces;
 namespace ClanWarTracker.Application.UseCases;
 
 /// <summary>
-/// Новогодний календарь: 24 окошка с 8 по 31 декабря. Открыть можно только окошко
+/// Новогодний календарь: 26 окошек с 6 по 31 декабря. Открыть можно только окошко
 /// сегодняшнего дня - пропустил день, окошко сгорело. Что внутри (персонаж и
 /// предсказание), знает фронт; сервер помнит открытия и выдаёт Плюс за серию.
 /// </summary>
 public class AdventUseCase(IAdventRepository advent, PlusAccess plus, IPlayerRepository players)
 {
-    public const int Total = 24;
+    public const int Total = 26;
 
-    /// <summary>Первое окошко: 8 декабря, полночь по Киеву (зимой UTC+2).</summary>
-    public static readonly DateTime StartUtc = new(2026, 12, 7, 22, 0, 0, DateTimeKind.Utc);
+    /// <summary>Первое окошко: 6 декабря, полночь по Киеву (зимой UTC+2); последнее - 31 декабря.</summary>
+    public static readonly DateTime StartUtc = new(2026, 12, 5, 22, 0, 0, DateTimeKind.Utc);
 
     public static DateTime EndUtc => StartUtc.AddDays(Total);
 
