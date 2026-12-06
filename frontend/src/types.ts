@@ -2306,3 +2306,27 @@ export interface WarPrepMember extends WarPrepRow {
   played: { deck: BuilderDeck; games: number; wins: number }[]
   upgrade: { name: string; iconUrl: string; level: number }[]
 }
+
+/** Новогодний календарь: 24 окошка, открыть можно только сегодняшнее. */
+export interface AdventStatus {
+  open: boolean
+  startUtc: string
+  endUtc: string
+  total: number
+  /** Окошко, которое можно открыть сейчас; 0 - календарь закрыт. */
+  today: number
+  nextUtc: string | null
+  opened: number[]
+  milestones: { count: number; plusDays: number }[]
+  openersToday: number
+  players: number
+}
+
+export interface AdventOpenResult {
+  isNew: boolean
+  day: number
+  openedCount: number
+  rewardDays: number | null
+  rewardUntil: string | null
+  opened: number[]
+}

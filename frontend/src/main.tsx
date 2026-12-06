@@ -6,6 +6,7 @@ import { FeedbackSheet } from './components/FeedbackSheet'
 import { TipSheet } from './components/TipSheet'
 import { QuestToast } from './components/QuestsCard'
 import { WrappedHost } from './components/WrappedStories'
+import { AdventHost, AdventSplash } from './components/Advent'
 import { initTelegram } from './lib/telegram'
 import { ensureBotUsername } from './lib/botUsername'
 import { LangProvider } from './lib/i18n'
@@ -29,6 +30,7 @@ import './styles/ui-ai.css'
 import './styles/ui-quests.css'
 import './styles/ui-warprep.css'
 import './styles/ui-winter.css'
+import './styles/ui-advent.css'
 import './styles/ui-wrapped.css'
 import { applyWinterTheme } from './lib/winter'
 
@@ -53,6 +55,8 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
               <TipSheet />
               <QuestToast />
               <WrappedHost />
+              <AdventSplash />
+              <AdventHost />
               <ShowcaseHost />
             </ClanModalProvider>
           </PlayerSheetProvider>

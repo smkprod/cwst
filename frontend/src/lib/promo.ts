@@ -28,3 +28,24 @@ export function afterPromo(): Promise<void> {
 export function openChallenge() {
   window.dispatchEvent(new Event(OPEN_CHALLENGE))
 }
+
+/**
+ * Вторая очередь - праздничная заставка (новогодний календарь): идёт после анонса
+ * челленджа, а окно «разрешить писать в личку» ждёт уже её.
+ */
+let splashPending = true
+const SPLASH_DONE = 'cwst:splash-done'
+
+export function splashDone() {
+  splashPending = false
+  window.dispatchEvent(new Event(SPLASH_DONE))
+}
+
+export function afterSplash(): Promise<void> {
+  if (!splashPending) return Promise.resolve()
+  return new Promise(resolve => {
+    const done = () => { window.removeEventListener(SPLASH_DONE, done); resolve() }
+    window.addEventListener(SPLASH_DONE, done)
+    window.setTimeout(done, 20_000)
+  })
+}
