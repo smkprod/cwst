@@ -76,6 +76,9 @@ public class Player
     /// <summary>Спонсор ли прямо сейчас.</summary>
     public bool IsSponsor(DateTime utcNow) => SponsorUntilUtc is { } until && until > utcNow;
 
+    /// <summary>Аватар игрока - персонаж из набора (king, barbarian...); null - не выбран.</summary>
+    public string? AvatarKey { get; set; }
+
     public string? ShowcaseBadgeKey { get; set; }
 
     /// <summary>

@@ -24,6 +24,8 @@
     <Content Include="Assets\KingRed.png" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Assets\Trophy.png" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Assets\AchievementBg.jpg" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\bg\*.jpg" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\av\*.png" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\ClanWarTracker.Application\ClanWarTracker.Application.csproj" />

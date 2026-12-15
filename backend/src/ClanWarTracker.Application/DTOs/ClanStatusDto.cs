@@ -107,7 +107,11 @@ public record PlayerStatusDto(
     string? BadgeKey = null,
     int BadgeLevel = 0,
     /// <summary>Звезда у имени: с Плюсом (у спонсора своя, золотая).</summary>
-    bool IsPlus = false);
+    bool IsPlus = false,
+    /// <summary>Аватар игрока (king, barbarian...); null - не выбран.</summary>
+    string? AvatarKey = null,
+    /// <summary>Награда от главы за последнюю неделю (wall, sniper...); null - нет.</summary>
+    string? AwardKey = null);
 
 public record ClanStatsDto(
     int TotalFame,

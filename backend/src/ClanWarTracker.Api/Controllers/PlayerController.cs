@@ -190,10 +190,25 @@ public class PlayerController(
         var player = await players.GetByTelegramIdAsync(userId, ct);
         return player is null
             ? NotFound(new { error = "player_not_linked" })
-            : Ok(new { player.PlayerTag, player.Name });
+            : Ok(new { player.PlayerTag, player.Name, AvatarKey = Avatars.Normalize(player.AvatarKey) });
     }
 
     public record LinkRequest(string Tag);
+    public record AvatarRequest(string? Key);
+
+    /// <summary>POST /api/players/me/avatar — выбрать аватар из набора; { key: null } - убрать.</summary>
+    [HttpPost("me/avatar")]
+    public async Task<IActionResult> SetAvatar([FromBody] AvatarRequest req, CancellationToken ct)
+    {
+        var userId = (long)HttpContext.Items["TelegramUserId"]!;
+        var player = await players.GetByTelegramIdAsync(userId, ct);
+        if (player is null) return NotFound(new { error = "player_not_linked" });
+        var key = Avatars.Normalize(req.Key);
+        if (key is null && !string.IsNullOrWhiteSpace(req.Key)) return BadRequest(new { error = "unknown_avatar" });
+        player.AvatarKey = key;
+        await players.SaveChangesAsync(ct);
+        return Ok(new { avatarKey = key });
+    }
 
     /// <summary>
     /// POST /api/players/me/link — привязать себя, не выходя из приложения.

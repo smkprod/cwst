@@ -13,7 +13,8 @@ public class GetClanStatusUseCase(
     IWarSnapshotRepository snapshots,
     IMemoryCache cache,
     WarForecastService forecast,
-    IEntitlementRepository entitlements)
+    IEntitlementRepository entitlements,
+    IClanFunRepository fun)
 {
     /// <summary>За сколько часов до конца дня жёлтый статус превращается в красный.</summary>
     private const int RedThresholdHours = 4;
@@ -118,6 +119,10 @@ public class GetClanStatusUseCase(
             .Select((x, i) => (x.Participant, x.Projection, Rank: i + 1))
             .ToList();
 
+        // Награды от главы за неделю - значок у имени в составе
+        var awards = clan is null ? new Dictionary<string, string>()
+            : ClanFunUseCase.ActiveAwards(await fun.SinceAsync(clan.Id, now - ClanFunUseCase.AwardShown, ct), now);
+
         var playerDtos = ranked
             .Select(x => new PlayerStatusDto(
                 PlayerTag: x.Participant.PlayerTag,
@@ -145,7 +150,9 @@ public class GetClanStatusUseCase(
                     : null,
                 BadgeKey: byTag.TryGetValue(x.Participant.PlayerTag, out var lp3) ? lp3.ShowcaseBadgeKey : null,
                 BadgeLevel: byTag.TryGetValue(x.Participant.PlayerTag, out var lp4) ? lp4.ShowcaseBadgeLevel : 0,
-                IsPlus: byTag.TryGetValue(x.Participant.PlayerTag, out var lp5) && !lp5.IsSponsor(now) && PlusHolders.Has(plusHolders, lp5)))
+                IsPlus: byTag.TryGetValue(x.Participant.PlayerTag, out var lp5) && !lp5.IsSponsor(now) && PlusHolders.Has(plusHolders, lp5),
+                AvatarKey: byTag.TryGetValue(x.Participant.PlayerTag, out var lp6) ? Avatars.Normalize(lp6.AvatarKey) : null,
+                AwardKey: awards.GetValueOrDefault(x.Participant.PlayerTag)))
             // в основном списке UI хочет видеть не сыгравших сверху
             .OrderBy(p => p.Status == "played" ? 1 : p.Status == "timeLeft" ? 0 : -1)
             .ThenByDescending(p => p.Fame)

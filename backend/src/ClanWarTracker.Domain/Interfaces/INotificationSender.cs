@@ -95,8 +95,9 @@ public interface INotificationSender
     /// Возвращает false, если отправить не удалось: вызывающий тогда шлёт текстом.
     /// Поздравление без картинки лучше, чем отсутствие поздравления.
     /// </summary>
+    /// <param name="html">Подпись с HTML-разметкой (упоминания игроков) - ParseMode.Html.</param>
     Task<bool> SendPhotoToChatAsync(
-        long chatId, string photoUrl, string caption, int? threadId = null, CancellationToken ct = default);
+        long chatId, string photoUrl, string caption, int? threadId = null, bool html = false, CancellationToken ct = default);
 
     /// <summary>То же, что SendToChatAsync, но с кнопкой «Открыть в Mini App» под сообщением
     /// (если username бота удалось определить; иначе просто текст).</summary>

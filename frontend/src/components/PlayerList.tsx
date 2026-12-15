@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { SponsorMarks } from '../lib/sponsorMarks'
+import { SponsorMarks, PlayerAvatar } from '../lib/sponsorMarks'
 import type { PlayerStatus, PlayStatus } from '../types'
 import { fmt } from '../lib/format'
 import { haptic } from '../lib/telegram'
@@ -161,6 +161,7 @@ export function PlayerList({ players, myPlayerTag, kingTag, canManage = false }:
                   <span className="player-name">
                     {isMe && <span className="me-badge">{t.leaderboard.you}</span>}
                     {/* Обрезается только само имя: значки рядом не должны съедаться многоточием */}
+                    <PlayerAvatar k={p.avatarKey} />
                     <span className="player-name-text">{p.name}</span>
                     <SponsorMarks of={p} />
                     {/* Идеальная неделя прямо сейчас: 3600 — потолок, выше не бывает.

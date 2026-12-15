@@ -10,17 +10,24 @@ namespace ClanWarTracker.Application.Notifications;
 /// снимки и дельты. Ссылка подписана ключом бота: без подписи по нашему адресу можно
 /// было бы нарисовать любой текст в нашем оформлении.
 /// </summary>
+/// <param name="Bg">Фон из Assets/bg (arena, night, winter...); null - старый закат.</param>
+/// <param name="Avatar">Аватар героя карточки (MVP, победитель колеса); null - без него.</param>
+/// <param name="AvatarLabel">Плашка под аватаром: «MVP», «Победитель».</param>
+/// <param name="Kind">null - итог с плитками; "spot" - событие: аватар и имя крупно.</param>
 public record SummaryCard(
     string Badge, string Title, string Subtitle, string Big, string BigLabel,
-    List<SummaryCard.Tile> Tiles, List<SummaryCard.Row> Top)
+    List<SummaryCard.Tile> Tiles, List<SummaryCard.Row> Top,
+    string? Bg = null, string? Avatar = null, string? AvatarLabel = null, string? Kind = null)
 {
     public record Tile(string Value, string Label);
-    public record Row(string Name, string Value);
+    public record Row(string Name, string Value, string? Avatar = null);
 
     // Кириллица - как есть, а не \uXXXX: иначе ссылка с именами вырастает вдвое
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {
         Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+        // Пустые поля (нет фона, нет аватара) в ссылку не кладём: она и так длинная
+        DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull,
     };
 
     /// <summary>Токен для ссылки: данные base64url и 16 символов подписи через точку.</summary>

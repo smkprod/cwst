@@ -51,6 +51,7 @@ import { OPEN_DECKS, useQuestsSeen } from './lib/quests'
 import { QuestsCard } from './components/QuestsCard'
 import { MyWarDecksCard } from './components/WarPrep'
 import { AdventBanner } from './components/Advent'
+import { AvatarCard, ClanFunCard } from './components/ClanFun'
 import { Showcase } from './components/Showcase'
 import { hiddenTabs, moreInBar, withShop } from './lib/menu'
 import { WorldTopEntry } from './components/WorldTopEntry'
@@ -524,6 +525,7 @@ export default function App() {
                 {canManage && data.periodType !== 'training' && (
                   <NudgeButton notPlayedCount={notFinished} />
                 )}
+                {canManage && !data.viewingAsAdmin && <ClanFunCard players={data.players} />}
                 <ForecastCard forecast={data.forecast} stats={data.stats} periodType={data.periodType} />
                 <RaceCard race={data.race} periodType={data.periodType} />
                 {/* Разведка стоит вплотную к таблице гонки: таблица говорит, кто впереди
@@ -558,6 +560,7 @@ export default function App() {
                 {!data.viewingAsAdmin && <AdventBanner />}
                 {!data.viewingAsAdmin && <WrappedEntry />}
                 {!data.viewingAsAdmin && <QuestsCard />}
+                {!data.viewingAsAdmin && <AvatarCard />}
                 {/* Личное, что раньше стояло среди клановых карточек войны */}
                 <WhatsNewCard />
                 {iFinishedToday && !data.viewingAsAdmin && <InviteMomentCard />}
