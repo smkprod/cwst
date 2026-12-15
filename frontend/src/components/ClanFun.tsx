@@ -7,7 +7,7 @@ import type { ClanFun, LinkedPlayer, PlayerStatus, WheelResult } from '../types'
 import { SectionHead } from './ui/Section'
 import { Icon } from './ui/Icon'
 
-const AVATARS = ['king', 'barbarian', 'archer', 'pekka', 'skeleton', 'goblin']
+const AVATARS = ['king', 'barbarian', 'archer', 'pekka', 'skeleton', 'goblin', 'golem', 'ewiz', 'hog', 'babydragon', 'witch', 'minipekka']
 
 /**
  * «Развлечения клана» для главы и соруководителей: колесо удачи и награды игрокам.
