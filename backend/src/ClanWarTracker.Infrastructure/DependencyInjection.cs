@@ -117,6 +117,7 @@ public static class DependencyInjection
         services.AddScoped<IActivityRepository, ActivityRepository>();
         services.AddScoped<IAdventRepository, AdventRepository>();
         services.AddScoped<IClanFunRepository, ClanFunRepository>();
+        services.AddScoped<IClanChallengeRepository, ClanChallengeRepository>();
         services.AddScoped<IAppOpenRepository, AppOpenRepository>();
         services.AddScoped<IFunnelRepository, FunnelRepository>();
         services.AddScoped<IFeedbackRepository, FeedbackRepository>();
@@ -366,6 +367,27 @@ CREATE TABLE IF NOT EXISTS ""ClanFunEvents"" (
 );");
         await db.Database.ExecuteSqlRawAsync(
             "CREATE INDEX IF NOT EXISTS \"IX_ClanFunEvents_ClanId_CreatedUtc\" ON \"ClanFunEvents\" (\"ClanId\", \"CreatedUtc\");");
+        // Челленджи внутри клана от главы
+        await db.Database.ExecuteSqlRawAsync(@"
+CREATE TABLE IF NOT EXISTS ""ClanChallenges"" (
+    ""Id"" serial PRIMARY KEY,
+    ""ClanId"" integer NOT NULL,
+    ""Type"" text NOT NULL,
+    ""Goal"" integer NOT NULL,
+    ""Prize"" text,
+    ""ByName"" text NOT NULL,
+    ""ByTelegramUserId"" bigint NOT NULL,
+    ""SeasonId"" integer NOT NULL,
+    ""SectionIndex"" integer NOT NULL,
+    ""StartUtc"" timestamptz NOT NULL,
+    ""EndUtc"" timestamptz NOT NULL,
+    ""BaselineJson"" text NOT NULL,
+    ""ProgressJson"" text NOT NULL,
+    ""Status"" text NOT NULL,
+    ""FinishedUtc"" timestamptz
+);");
+        await db.Database.ExecuteSqlRawAsync(
+            "CREATE INDEX IF NOT EXISTS \"IX_ClanChallenges_ClanId\" ON \"ClanChallenges\" (\"ClanId\");");
         // Новогодний календарь: кто какие окошки открыл
         await db.Database.ExecuteSqlRawAsync(@"
 CREATE TABLE IF NOT EXISTS ""AdventOpens"" (

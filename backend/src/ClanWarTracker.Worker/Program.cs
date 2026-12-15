@@ -46,6 +46,7 @@ builder.Services.AddScoped<BattleTrackerUseCase>();
 builder.Services.AddScoped<ChallengeUseCase>();
 builder.Services.AddScoped<DailyQuestsUseCase>();
 builder.Services.AddScoped<JarPaymentUseCase>();
+builder.Services.AddScoped<ClanChallengeUseCase>();
 builder.Services.AddScoped<GetClanDisciplineUseCase>();
 builder.Services.AddScoped<DeckBuilderUseCase>();
 builder.Services.AddScoped<WarPrepUseCase>();

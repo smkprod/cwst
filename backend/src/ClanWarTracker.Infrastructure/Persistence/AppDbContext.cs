@@ -38,6 +38,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<RaceLogPlayerWeek> RaceLogPlayerWeeks => Set<RaceLogPlayerWeek>();
     public DbSet<AdventOpen> AdventOpens => Set<AdventOpen>();
     public DbSet<ClanFunEvent> ClanFunEvents => Set<ClanFunEvent>();
+    public DbSet<ClanChallenge> ClanChallenges => Set<ClanChallenge>();
     public DbSet<JarIncoming> JarIncomings => Set<JarIncoming>();
     public DbSet<PlayerBattle> PlayerBattles => Set<PlayerBattle>();
     public DbSet<Entitlement> Entitlements => Set<Entitlement>();
@@ -54,6 +55,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     {
         mb.Entity<AdventOpen>(e => e.HasIndex(a => new { a.TelegramUserId, a.Day }).IsUnique());
         mb.Entity<ClanFunEvent>(e => e.HasIndex(f => new { f.ClanId, f.CreatedUtc }));
+        mb.Entity<ClanChallenge>(e => e.HasIndex(c => c.ClanId));
         mb.Entity<Clan>(e =>
         {
             // Индекс частичный: ноль означает «чат не привязан», и таких кланов много.

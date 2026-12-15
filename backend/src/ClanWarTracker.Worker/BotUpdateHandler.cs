@@ -944,6 +944,50 @@ public class BotUpdateHandler(
                     await Reply(msg, off || msg.MessageThreadId is null ? t.PingTopicOff : t.PingTopicSet, ct);
                     break;
 
+                // --- Приколы для чата: кубик, «кто сегодня…», предсказание ---
+                case "/dice":
+                case "/кубик":
+                case "/кубік":
+                    await bot.SendDice(msg.Chat.Id, ChatFunText.Dice(arg), messageThreadId: msg.MessageThreadId, cancellationToken: ct);
+                    break;
+
+                case "/who":
+                case "/кто":
+                case "/хто":
+                {
+                    var fun = ChatFunText.For(t);
+                    if (msg.Chat.Type == ChatType.Private) { await Reply(msg, t.OnlyInGroup, ct); return; }
+                    var question = text.Contains(' ') ? text[(text.IndexOf(' ') + 1)..].Trim() : "";
+                    if (question.Length == 0) { await Reply(msg, fun.WhoNeedQuestion, ct); return; }
+                    var whoClan = await sp.GetRequiredService<IClanRepository>().GetByChatIdAsync(msg.Chat.Id, ct);
+                    if (whoClan is null) { await Reply(msg, t.ClanNotLinked, ct); return; }
+                    var pool = (await sp.GetRequiredService<IPlayerRepository>().GetByClanIdAsync(whoClan.Id, ct))
+                        .Where(p => p.TelegramUserId is not null || !string.IsNullOrEmpty(p.TelegramUsername)).ToList();
+                    if (pool.Count < 2) { await Reply(msg, fun.WhoNeedPlayers, ct); return; }
+                    var pick = pool[Random.Shared.Next(pool.Count)];
+                    var phrase = fun.WhoPhrases[Random.Shared.Next(fun.WhoPhrases.Length)];
+                    var answer = string.Format(fun.WhoAnswer,
+                        System.Net.WebUtility.HtmlEncode(question.Length > 120 ? question[..120] : question),
+                        string.Format(phrase, TelegramMention.Mention(pick.Name, pick.TelegramUserId, pick.TelegramUsername)));
+                    await bot.SendMessage(msg.Chat.Id, answer, parseMode: ParseMode.Html, replyParameters: msg.MessageId,
+                        cancellationToken: ct);
+                    break;
+                }
+
+                case "/predict":
+                case "/предсказание":
+                case "/передбачення":
+                {
+                    var fun = ChatFunText.For(t);
+                    var who = msg.From is { } from
+                        ? TelegramMention.Mention(from.FirstName, from.Id, from.Username)
+                        : "";
+                    await bot.SendMessage(msg.Chat.Id,
+                        string.Format(fun.PredictHead, who, fun.PredictionFor(msg.From?.Id ?? msg.Chat.Id, DateTime.UtcNow)),
+                        parseMode: ParseMode.Html, replyParameters: msg.MessageId, cancellationToken: ct);
+                    break;
+                }
+
                 case "/nudge":
                 case "/пни":
                     if (msg.Chat.Type == ChatType.Private) { await Reply(msg, t.OnlyInGroup, ct); return; }

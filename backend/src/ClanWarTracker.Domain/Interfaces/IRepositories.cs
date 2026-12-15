@@ -787,3 +787,17 @@ public interface IClanFunRepository
     /// <summary>События клана с момента since, новые первыми.</summary>
     Task<List<ClanFunEvent>> SinceAsync(int clanId, DateTime sinceUtc, CancellationToken ct = default);
 }
+
+/// <summary>Челленджи внутри клана.</summary>
+public interface IClanChallengeRepository
+{
+    Task AddAsync(ClanChallenge c, CancellationToken ct = default);
+
+    /// <summary>Последний челлендж клана (идущий или завершённый); отслеживается.</summary>
+    Task<ClanChallenge?> GetLatestAsync(int clanId, CancellationToken ct = default);
+
+    /// <summary>Все идущие челленджи - для тика воркера; отслеживаются.</summary>
+    Task<List<ClanChallenge>> GetActiveAsync(CancellationToken ct = default);
+
+    Task SaveChangesAsync(CancellationToken ct = default);
+}

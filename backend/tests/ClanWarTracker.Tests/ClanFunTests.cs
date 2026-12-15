@@ -93,6 +93,16 @@ public class ClanFunTests : IDisposable
     }
 
     [Fact]
+    public void ChatFun_DiceByWordAndStablePrediction()
+    {
+        Assert.Equal("🎯", ChatFunText.Dice("дартс"));
+        Assert.Equal("🎰", ChatFunText.Dice("казино"));
+        Assert.Contains(ChatFunText.Dice(null), ChatFunText.DiceEmoji);
+        var day = new DateTime(2026, 12, 15, 9, 0, 0, DateTimeKind.Utc);
+        Assert.Equal(ChatFunText.Ru.PredictionFor(42, day), ChatFunText.Ru.PredictionFor(42, day.AddHours(10)));
+    }
+
+    [Fact]
     public void ChatPhoto_CountsVisibleText()
     {
         Assert.Equal(5, ChatPhoto.VisibleLength("<a href=\"tg://user?id=1\">Анна</a>&amp;"));
