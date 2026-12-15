@@ -780,6 +780,7 @@ public sealed class BotText
                         + "/unlinked — кого ещё не привязали\n"
                         + "/settopic — слать уведомления в эту тему (запусти внутри темы)\n"
                         + "/pingtopic — отметки на КВ (кто не отыграл) только в эту тему\n\n"
+                        + "🎉 Приколы: /кубик · /кто сегодня тащит? · /предсказание\n\n"
                         + "Участники: напишите боту /start в личку и отправьте свой тег CR.",
         OnlyInGroup = "⚠️ Команда работает только в групповом чате клана.",
         ClanNotLinked = "Клан не привязан. Сначала /setup #ТЕГ.",
@@ -1199,6 +1200,7 @@ public sealed class BotText
                         + "/unlinked — кого ще не прив’язали\n"
                         + "/settopic — слати сповіщення в цю тему (запусти всередині теми)\n"
                         + "/pingtopic — відмітки на КВ (хто не відіграв) лише в цю тему\n\n"
+                        + "🎉 Приколи: /кубік · /хто сьогодні тягне? · /передбачення\n\n"
                         + "Учасники: напишіть боту /start у приват і надішліть свій тег CR.",
         OnlyInGroup = "⚠️ Команда працює лише в груповому чаті клану.",
         ClanNotLinked = "Клан не прив’язано. Спочатку /setup #ТЕГ.",
@@ -1618,6 +1620,7 @@ public sealed class BotText
                         + "/unlinked — who still isn't linked\n"
                         + "/settopic — send notifications to this topic (run it inside the topic)\n"
                         + "/pingtopic — war pings (who hasn't played) only in this topic\n\n"
+                        + "🎉 Fun: /dice · /who carries today? · /predict\n\n"
                         + "Members: message the bot /start in DM and send your CR tag.",
         OnlyInGroup = "⚠️ This command only works in the clan's group chat.",
         ClanNotLinked = "No clan linked. Run /setup #TAG first.",

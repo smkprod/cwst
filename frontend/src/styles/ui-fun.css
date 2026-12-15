@@ -63,3 +63,35 @@
 .av-check { position: absolute; right: -2px; bottom: -2px; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%;
   background: #ffc83d; color: #2a1200; }
 @media (max-width: 360px) { .av-grid { grid-template-columns: repeat(3, 1fr); } }
+
+/* Третья кнопка (челлендж) - во всю ширину под колесом и наградой */
+.fun-btn-challenge { grid-column: 1 / -1; background: linear-gradient(135deg, #10b981, #0ea5e9); box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3); }
+.fun-cmds { margin: 10px 0 0; }
+.cch-kind-text { display: grid; gap: 2px; }
+.cch-kind-text small { font-weight: 500; font-size: 11.5px; color: var(--text-muted, #9aa3c7); }
+
+/* Карточка челленджа клана */
+.cch-card { position: relative; overflow: hidden; border: 1px solid rgba(16, 185, 129, 0.35);
+  background: radial-gradient(120% 80% at 100% 0%, rgba(16, 185, 129, 0.18), transparent 60%), var(--bg-card, #1a1f3a); }
+.cch-done { border-color: rgba(255, 200, 61, 0.4); background: radial-gradient(120% 80% at 100% 0%, rgba(255, 200, 61, 0.16), transparent 60%), var(--bg-card, #1a1f3a); }
+.cch-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.cch-pill { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px;
+  background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+.cch-done .cch-pill { background: rgba(255, 200, 61, 0.2); color: #ffc83d; }
+.cch-time { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: var(--text-muted, #9aa3c7); }
+.cch-title { margin: 10px 0 2px; font-size: 19px; font-weight: 900; }
+.cch-sub { margin: 0 0 10px; font-size: 13px; color: var(--text-muted, #9aa3c7); }
+.cch-goal { display: grid; gap: 6px; margin-bottom: 10px; font-size: 13px; }
+.cch-bar { height: 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.cch-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #10b981, #ffc83d); transition: width 0.6s; }
+.cch-top { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.cch-top li { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-radius: 12px; background: rgba(255, 255, 255, 0.04); font-size: 14px; }
+.cch-top li .pl-avatar { margin-right: 0; }
+.cch-first { background: rgba(255, 200, 61, 0.12) !important; }
+.cch-place { width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; font-size: 11px; font-weight: 900;
+  background: rgba(255, 255, 255, 0.12); flex-shrink: 0; }
+.cch-first .cch-place { background: #ffc83d; color: #2a1200; }
+.cch-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cch-top b { color: #6ee7b7; }
+.cch-foot { margin: 10px 0 0; }
+.cch-cancel { margin-top: 8px; padding: 0; border: 0; background: none; color: #ff8a8a; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }

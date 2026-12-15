@@ -1425,6 +1425,22 @@ export interface ClanFun {
   leftToday: number
 }
 
+/** Челлендж внутри клана от главы. */
+export interface ClanChallengeStatus {
+  id: number
+  type: 'race' | 'goal'
+  goal: number
+  prize: string | null
+  byName: string
+  startUtc: string
+  endUtc: string
+  status: 'active' | 'done'
+  finishedUtc: string | null
+  total: number
+  players: number
+  leaders: { tag: string; name: string; gain: number; avatar: string | null }[]
+}
+
 export interface WheelResult {
   name: string
   tag: string

@@ -73,7 +73,32 @@ public class WarCheckWorker(IServiceScopeFactory scopeFactory, ILogger<WarCheckW
             RunTiltLoopAsync(stoppingToken),
             RunDailyDigestLoopAsync(stoppingToken),
             RunChannelLoopAsync(stoppingToken),
-            RunJarLoopAsync(stoppingToken));
+            RunJarLoopAsync(stoppingToken),
+            RunClanChallengeLoopAsync(stoppingToken));
+    }
+
+    /// <summary>
+    /// Челленджи внутри клана: раз в 15 минут записываем медали участников, по сроку
+    /// или со сменой недели КВ - итог картинкой в чат клана.
+    /// </summary>
+    private async Task RunClanChallengeLoopAsync(CancellationToken stoppingToken)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromMinutes(15));
+        do
+        {
+            try
+            {
+                using var scope = scopeFactory.CreateScope();
+                var finished = await scope.ServiceProvider.GetRequiredService<ClanChallengeUseCase>().TickAsync(stoppingToken);
+                if (finished > 0) logger.LogInformation("Clan challenges finished: {Count}", finished);
+            }
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { throw; }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Clan challenge tick failed");
+            }
+        }
+        while (await timer.WaitForNextTickAsync(stoppingToken));
     }
 
     /// <summary>

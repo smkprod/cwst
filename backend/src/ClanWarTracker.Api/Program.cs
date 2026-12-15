@@ -41,6 +41,7 @@ builder.Services.AddScoped<ClanProspectsUseCase>();
 builder.Services.AddScoped<WrappedUseCase>();
 builder.Services.AddScoped<AdventUseCase>();
 builder.Services.AddScoped<ClanFunUseCase>();
+builder.Services.AddScoped<ClanChallengeUseCase>();
 builder.Services.AddScoped<WarPrepUseCase>();
 builder.Services.AddScoped<FeedbackUseCase>();
 builder.Services.AddScoped<GetPlayerDashboardUseCase>();

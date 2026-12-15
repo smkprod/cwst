@@ -29,6 +29,7 @@ public class ClanController(
     NudgePlayersUseCase nudge,
     InviteUnlinkedUseCase invite,
     ClanFunUseCase clanFun,
+    ClanChallengeUseCase clanChallenge,
     IPlayerRepository players,
     IClanRepository clans,
     IWarBattleRepository warBattles,
@@ -709,6 +710,44 @@ public class ClanController(
         var tag = LinkPlayerUseCase.Normalize(req.PlayerTag ?? "");
         var r = await clanFun.AwardAsync(clan!, tag, req.Kind ?? "", req.Note, player!.Name, userId, ct);
         return FunResult(r.Outcome, r);
+    }
+
+    public record ClanChallengeRequest(string Type, int Hours, int Goal, string? Prize);
+
+    /// <summary>GET /api/clans/my/challenge — идущий или недавно завершённый челлендж клана; null - нет.</summary>
+    [HttpGet("my/challenge")]
+    public async Task<IActionResult> GetClanChallenge(CancellationToken ct)
+    {
+        var (_, clan, error) = await ResolvePlayerClanAsync(ct);
+        if (error is not null) return error;
+        return Ok(await clanChallenge.StatusAsync(clan!.Id, ct));
+    }
+
+    /// <summary>POST /api/clans/my/challenge — глава запускает челлендж: анонс картинкой в чат.</summary>
+    [HttpPost("my/challenge")]
+    public async Task<IActionResult> StartClanChallenge([FromBody] ClanChallengeRequest req, CancellationToken ct)
+    {
+        var (player, clan, deny) = await FunAccessAsync(ct);
+        if (deny is not null) return deny;
+        var userId = (long)HttpContext.Items["TelegramUserId"]!;
+        var (outcome, status) = await clanChallenge.CreateAsync(clan!, req.Type ?? "", req.Hours, req.Goal, req.Prize, player!.Name, userId, ct);
+        return outcome switch
+        {
+            ClanChallengeUseCase.Outcome.Ok => Ok(status),
+            ClanChallengeUseCase.Outcome.AlreadyActive => Conflict(new { error = "already_active" }),
+            ClanChallengeUseCase.Outcome.NoWar => Conflict(new { error = "no_war" }),
+            _ => BadRequest(new { error = "bad_input" }),
+        };
+    }
+
+    /// <summary>POST /api/clans/my/challenge/cancel — глава отменяет идущий челлендж.</summary>
+    [HttpPost("my/challenge/cancel")]
+    public async Task<IActionResult> CancelClanChallenge(CancellationToken ct)
+    {
+        var (_, clan, deny) = await FunAccessAsync(ct);
+        if (deny is not null) return deny;
+        return await clanChallenge.CancelAsync(clan!.Id, ct) == ClanChallengeUseCase.Outcome.Ok
+            ? Ok(new { cancelled = true }) : NotFound(new { error = "no_challenge" });
     }
 
     /// <summary>Колесо и награды - только главе, соруководителю или админу чата; модератору в просмотре - нет.</summary>

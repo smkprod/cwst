@@ -291,7 +291,10 @@ public class CardRenderer(IWebHostEnvironment env, IHttpClientFactory http, IMem
         using var p = new SKPaint { IsAntialias = true };
         var textX = cx + r + 34;
         var maxW = Width - Pad - textX;
-        var nameFont = new SKFont(_display, 46);
+        // Длинный заголовок («Цель клана: 40 000 медалей») - мельче, а не с многоточием
+        var size = 46f;
+        var nameFont = new SKFont(_display, size);
+        while (size > 28 && nameFont.MeasureText(Clean(m.Big)) > maxW) nameFont = new SKFont(_display, size -= 2);
         var name = Fit(Clean(m.Big), nameFont, maxW);
         p.Color = Gold.WithAlpha(110);
         p.MaskFilter = SKMaskFilter.CreateBlur(SKBlurStyle.Normal, 16);

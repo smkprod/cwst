@@ -52,6 +52,7 @@ import { QuestsCard } from './components/QuestsCard'
 import { MyWarDecksCard } from './components/WarPrep'
 import { AdventBanner } from './components/Advent'
 import { AvatarCard, ClanFunCard } from './components/ClanFun'
+import { ClanChallengeCard } from './components/ClanChallenge'
 import { Showcase } from './components/Showcase'
 import { hiddenTabs, moreInBar, withShop } from './lib/menu'
 import { WorldTopEntry } from './components/WorldTopEntry'
@@ -525,6 +526,7 @@ export default function App() {
                 {canManage && data.periodType !== 'training' && (
                   <NudgeButton notPlayedCount={notFinished} />
                 )}
+                <ClanChallengeCard canManage={canManage && !data.viewingAsAdmin} />
                 {canManage && !data.viewingAsAdmin && <ClanFunCard players={data.players} />}
                 <ForecastCard forecast={data.forecast} stats={data.stats} periodType={data.periodType} />
                 <RaceCard race={data.race} periodType={data.periodType} />

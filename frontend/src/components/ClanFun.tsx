@@ -6,6 +6,7 @@ import { AWARD_EMOJI, AWARD_KINDS, PlayerAvatar } from '../lib/sponsorMarks'
 import type { ClanFun, LinkedPlayer, PlayerStatus, WheelResult } from '../types'
 import { SectionHead } from './ui/Section'
 import { Icon } from './ui/Icon'
+import { ClanChallengeSheet } from './ClanChallenge'
 
 const AVATARS = ['king', 'barbarian', 'archer', 'pekka', 'skeleton', 'goblin', 'golem', 'ewiz', 'hog', 'babydragon', 'witch', 'minipekka']
 
@@ -17,7 +18,7 @@ export function ClanFunCard({ players }: { players: PlayerStatus[] }) {
   const { t } = useT()
   const s = t.fun
   const [fun, setFun] = useState<ClanFun | null>(null)
-  const [open, setOpen] = useState<'wheel' | 'award' | null>(null)
+  const [open, setOpen] = useState<'wheel' | 'award' | 'challenge' | null>(null)
   const reload = () => api.getClanFun().then(setFun).catch(() => { /* без истории - тоже можно крутить */ })
   useEffect(() => { reload() }, [])
 
@@ -32,7 +33,11 @@ export function ClanFunCard({ players }: { players: PlayerStatus[] }) {
         <button className="fun-btn fun-btn-award" onClick={() => { haptic('light'); setOpen('award') }}>
           <span className="fun-btn-emoji">🏅</span><b>{s.award}</b><small>{s.awardHint}</small>
         </button>
+        <button className="fun-btn fun-btn-challenge" onClick={() => { haptic('light'); setOpen('challenge') }}>
+          <span className="fun-btn-emoji">🏁</span><b>{t.cch.create}</b><small>{t.cch.createHint}</small>
+        </button>
       </div>
+      <p className="muted small fun-cmds">{s.chatCmds}</p>
       {fun && fun.events.length > 0 && (
         <ul className="fun-log">
           {fun.events.slice(0, 4).map((e, i) => (
@@ -47,6 +52,7 @@ export function ClanFunCard({ players }: { players: PlayerStatus[] }) {
       {fun && <p className="muted small fun-left">{s.leftToday.replace('{n}', String(fun.leftToday))}</p>}
       {open === 'wheel' && <WheelSheet onClose={() => { setOpen(null); reload() }} />}
       {open === 'award' && <AwardSheet players={players} onClose={() => { setOpen(null); reload() }} />}
+      {open === 'challenge' && <ClanChallengeSheet onClose={() => setOpen(null)} />}
     </section>
   )
 }
