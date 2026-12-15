@@ -16,7 +16,8 @@ public class SendFinalCallUseCase(
     IClanRepository clans,
     IPlayerRepository players,
     INotificationSender notifier,
-    WarPepTalkUseCase pepTalk)
+    WarPepTalkUseCase pepTalk,
+    ICardUrls cardUrls)
 {
     /// <param name="reportedKeys">Дедуп между тиками: "clanId:season:section:period".</param>
     /// <returns>Сколько финальных предупреждений отправлено.</returns>
@@ -82,9 +83,12 @@ public class SendFinalCallUseCase(
             var head = intro is null ? "" : intro + "\n\n";
             try
             {
-                await notifier.SendToChatAsync(clan.TelegramChatId,
-                    $"{head}{t.FinalCallTitle}\n\n{names}{more}",
-                    clan.PingThread, html: true, ct: ct);
+                var text = $"{head}{t.FinalCallTitle}\n\n{names}{more}";
+                var card = SlackersCard.Build(clan, t, ChatCardText.For(t).FinalBadge, CardBackgrounds.FinalCall,
+                    end - now, slackers, roster.Count, taggable.Count);
+                await ChatPhoto.PostAsync(notifier, clan.TelegramChatId, clan.PingThread,
+                    cardUrls.Summary(card), text, card.Badge,
+                    () => notifier.SendToChatAsync(clan.TelegramChatId, text, clan.PingThread, html: true, ct: ct), ct);
                 sent++;
             }
             catch

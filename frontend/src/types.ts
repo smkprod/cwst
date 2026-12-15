@@ -23,6 +23,10 @@ export interface PlayerStatus {
   isSponsor?: boolean        // спонсор — ★ рядом с именем
   /** Звезда у имени: с Плюсом (у спонсора своя, золотая). */
   isPlus?: boolean
+  /** Аватар игрока (king, barbarian...). */
+  avatarKey?: string | null
+  /** Награда от главы за неделю (wall, sniper...). */
+  awardKey?: string | null
   backgroundKey?: BackgroundKey | null  // оформление строки спонсора
   badgeKey?: string | null   // выставленный напоказ значок
   badgeLevel?: number        // 1 бронза, 2 серебро, 3 золото
@@ -1402,6 +1406,32 @@ export interface SearchHistoryItem {
 export interface LinkedPlayer {
   playerTag: string
   name: string
+  avatarKey?: string | null
+}
+
+/** Колесо удачи и награды от главы. */
+export interface ClanFunEvent {
+  type: 'wheel' | 'award'
+  playerTag: string
+  playerName: string
+  kind: string
+  note: string | null
+  byName: string
+  createdUtc: string
+}
+
+export interface ClanFun {
+  events: ClanFunEvent[]
+  leftToday: number
+}
+
+export interface WheelResult {
+  name: string
+  tag: string
+  avatar: string | null
+  poolSize: number
+  names: string[]
+  posted: boolean
 }
 
 /**

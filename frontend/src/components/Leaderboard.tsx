@@ -3,7 +3,7 @@ import { api } from '../lib/api'
 import type { ClanStatus, GlobalTop, PlayerStatus, SeasonArchive, SeasonBreakdown, SeasonPlayer, WarLogWeek } from '../types'
 import { weekKing } from '../lib/king'
 import { fmt } from '../lib/format'
-import { PlaceBadge, SponsorMarks, rowBackground } from '../lib/sponsorMarks'
+import { PlaceBadge, PlayerAvatar, SponsorMarks, rowBackground } from '../lib/sponsorMarks'
 import { haptic } from '../lib/telegram'
 import { useT } from '../lib/i18n'
 import { usePlayerSheet } from '../lib/playerSheet'
@@ -159,6 +159,7 @@ function WeekBoard({ players, myPlayerTag, onOpen, periodType, warLog }: {
             >
               {p.backgroundKey && <span className="sponsor-bg-veil" />}
               <span className="podium-medal">{p.rank <= 3 ? <PlaceBadge place={p.rank} size={30} /> : null}</span>
+              <PlayerAvatar k={p.avatarKey} size={34} />
               <span className="podium-name">{p.name}<SponsorMarks of={p} /></span>
               <span className="podium-fame">{fmt(p.fame)}</span>
               <div className="podium-bar" />
@@ -181,6 +182,7 @@ function WeekBoard({ players, myPlayerTag, onOpen, periodType, warLog }: {
               <span className="rating-rank">#{p.rank}</span>
               <span className="rating-name">
                 <span className="rating-name-row">
+                  <PlayerAvatar k={p.avatarKey} />
                   <span className="rating-name-text">{p.name}</span>
                   <SponsorMarks of={p} />
                   {p.playerTag === myPlayerTag && <span className="me-badge">{t.leaderboard.you}</span>}
@@ -286,7 +288,7 @@ function ArchiveBoard({ state, myPlayerTag }: { state: ArchiveState; myPlayerTag
                     <span className="rating-rank">{rankMark(p.rank)}</span>
                     <span className="rating-name">
                       <span className="rating-name-row">
-                        <span className="rating-name-text">{p.name}</span>
+                  <span className="rating-name-text">{p.name}</span>
                         {p.playerTag === myPlayerTag && <span className="me-badge">{t.leaderboard.you}</span>}
                       </span>
                     </span>
@@ -344,7 +346,7 @@ function SeasonBoard({ state, myPlayerTag, rosterTags, onOpen }: {
                 <span className="rating-rank">{rankMark(p.rank)}</span>
                 <span className="rating-name">
                   <span className="rating-name-row">
-                    <span className="rating-name-text">{p.name}</span>
+                  <span className="rating-name-text">{p.name}</span>
                     {p.playerTag === myPlayerTag && <span className="me-badge">{t.leaderboard.you}</span>}
                   </span>
                 </span>

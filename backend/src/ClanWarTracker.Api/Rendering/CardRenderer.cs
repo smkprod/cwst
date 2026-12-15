@@ -203,45 +203,36 @@ public class CardRenderer(IWebHostEnvironment env, IHttpClientFactory http, IMem
 
     public const int SummaryHeight = 470;
 
+    /// <summary>Итог без строк лучших (напоминание, последний звонок): карточка ниже.</summary>
+    public const int SummaryShortHeight = 350;
+
+    /// <summary>Карточка-событие (колесо удачи, награда): аватар и имя крупно.</summary>
+    public const int SpotHeight = 400;
+
     /// <summary>
-    /// Итог дня или недели КВ для чата клана: закатный фон, плашка, большое число,
-    /// три плитки и тройка лучших. Всё содержимое приходит готовым - карточка только рисует.
+    /// Картинка для чата клана: итог дня или недели КВ, напоминание, колесо удачи,
+    /// награда. Фон - один из артов приложения (ключ в самой карточке), справа -
+    /// аватар героя дня. Всё содержимое приходит готовым - карточка только рисует.
     /// </summary>
     public byte[] RenderSummary(ClanWarTracker.Application.Notifications.SummaryCard m, string botName)
     {
-        using var surface = SKSurface.Create(new SKImageInfo(Width, SummaryHeight));
+        if (m.Kind == "spot") return RenderSpot(m, botName);
+        var height = m.Top.Count > 0 ? SummaryHeight : SummaryShortHeight;
+        using var surface = SKSurface.Create(new SKImageInfo(Width, height));
         var canvas = surface.Canvas;
-        Background(canvas, SummaryHeight);
-        if (_achievementBg is not null)
-        {
-            using var img = new SKPaint { IsAntialias = true, Color = SKColors.White.WithAlpha(150) };
-            canvas.DrawImage(_achievementBg, new SKRect(0, 0, Width, Width * 360f / 800f), img);
-        }
-        using (var veil = new SKPaint { IsAntialias = true })
-        {
-            veil.Shader = SKShader.CreateLinearGradient(
-                new SKPoint(0, 0), new SKPoint(0, SummaryHeight),
-                [new SKColor(8, 8, 20, 170), new SKColor(8, 8, 20, 150), new SKColor(8, 8, 20, 240)],
-                [0f, 0.4f, 0.8f], SKShaderTileMode.Clamp);
-            canvas.DrawRect(new SKRect(0, 0, Width, SummaryHeight), veil);
-        }
+        CardBackdrop(canvas, m.Bg, height);
 
-        Header(canvas, m.Title, m.Subtitle, botName, SummaryHeight);
-
-        using var p = new SKPaint { IsAntialias = true };
-        var badgeFont = new SKFont(_medium, 15);
-        var badgeText = Clean(m.Badge).ToUpperInvariant();
-        var bw = badgeFont.MeasureText(badgeText) + 36;
-        var badge = new SKRect(Pad, 110, Pad + bw, 144);
-        p.Color = Gold.WithAlpha(38);
-        canvas.DrawRoundRect(badge, 17, 17, p);
-        p.Color = Gold;
-        canvas.DrawText(badgeText, Pad + 18, badge.MidY + 6, badgeFont, p);
+        Header(canvas, m.Title, m.Subtitle, botName, height);
+        Badge(canvas, m.Badge, 110);
+        if (Avatar(m.Avatar) is { } hero)
+            AvatarCircle(canvas, hero, Width - Pad - 86, 152, 84, m.AvatarLabel);
 
         HeroAt(canvas, Clean(m.Big), Clean(m.BigLabel), 196, 226);
-        Tiles(canvas, m.Tiles.Take(3).Select(t => (Clean(t.Value), Clean(t.Label))).ToArray());
+        if (m.Tiles.Count > 0)
+            Tiles(canvas, m.Tiles.Take(3).Select(t => (Clean(t.Value), Clean(t.Label))).ToArray());
 
-        // Тройка лучших: строки с медалью-кружком, именем и числом справа
+        // Тройка лучших: медаль-кружок, аватар (если выбран), имя и число справа
+        using var p = new SKPaint { IsAntialias = true };
         var medal = new[] { Gold, SKColor.Parse("#c9d3e6"), SKColor.Parse("#e09a5b") };
         var rowFont = new SKFont(_medium, 21);
         var numFont = new SKFont(_display, 22);
@@ -257,24 +248,193 @@ public class CardRenderer(IWebHostEnvironment env, IHttpClientFactory http, IMem
             p.Color = new SKColor(20, 16, 40);
             canvas.DrawText((i + 1).ToString(), Pad + 12, y - 1, SKTextAlign.Center, new SKFont(_display, 15), p);
 
+            var nameX = Pad + 36;
+            if (Avatar(m.Top[i].Avatar) is { } av)
+            {
+                AvatarCircle(canvas, av, nameX + 14, y - 7, 14, null, ring: medal[i]);
+                nameX += 36;
+            }
             p.Color = Ink;
-            canvas.DrawText(Fit(Clean(m.Top[i].Name), rowFont, ContentWidth - 220), Pad + 36, y, rowFont, p);
+            canvas.DrawText(Fit(Clean(m.Top[i].Name), rowFont, Width - Pad - 150 - nameX), nameX, y, rowFont, p);
             p.Color = Gold;
             canvas.DrawText(Clean(m.Top[i].Value), Width - Pad, y, SKTextAlign.Right, numFont, p);
         }
 
-        using (var line = new SKPaint { IsAntialias = true })
-        {
-            line.Shader = SKShader.CreateLinearGradient(
-                new SKPoint(0, 0), new SKPoint(Width, 0),
-                [Gold, Gold.WithAlpha(0)], [0f, 1f], SKShaderTileMode.Clamp);
-            canvas.DrawRect(new SKRect(0, SummaryHeight - 5, Width, SummaryHeight), line);
-        }
-
+        GoldLine(canvas, height);
         using var image = surface.Snapshot();
         using var data = image.Encode(SKEncodedImageFormat.Jpeg, 90);
         return data.ToArray();
     }
+
+    /// <summary>
+    /// Карточка-событие: колесо удачи выбрало победителя, глава вручил награду.
+    /// Слева большой аватар, справа имя и за что - крупно, чтобы читалось в превью чата.
+    /// </summary>
+    private byte[] RenderSpot(ClanWarTracker.Application.Notifications.SummaryCard m, string botName)
+    {
+        using var surface = SKSurface.Create(new SKImageInfo(Width, SpotHeight));
+        var canvas = surface.Canvas;
+        CardBackdrop(canvas, m.Bg, SpotHeight);
+        Header(canvas, m.Title, m.Subtitle, botName, SpotHeight);
+        Badge(canvas, m.Badge, 110);
+
+        const float cy = 262, r = 92;
+        var cx = Pad + r + 6;
+        if (Avatar(m.Avatar) is { } hero) AvatarCircle(canvas, hero, cx, cy, r, m.AvatarLabel);
+        else if (_trophy is not null)
+        {
+            using var tp = new SKPaint { IsAntialias = true };
+            canvas.DrawImage(_trophy, new SKRect(cx - r, cy - r, cx + r, cy + r),
+                new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear), tp);
+        }
+
+        using var p = new SKPaint { IsAntialias = true };
+        var textX = cx + r + 34;
+        var maxW = Width - Pad - textX;
+        var nameFont = new SKFont(_display, 46);
+        var name = Fit(Clean(m.Big), nameFont, maxW);
+        p.Color = Gold.WithAlpha(110);
+        p.MaskFilter = SKMaskFilter.CreateBlur(SKBlurStyle.Normal, 16);
+        canvas.DrawText(name, textX, 232, nameFont, p);
+        p.MaskFilter = null;
+        p.Color = Gold;
+        canvas.DrawText(name, textX, 232, nameFont, p);
+
+        // За что - до трёх строк по словам: «Самый надёжный игрок недели» не должно резаться
+        p.Color = Ink;
+        var lineFont = new SKFont(_medium, 24);
+        var y = 274f;
+        foreach (var line in Wrap(Clean(m.BigLabel), lineFont, maxW).Take(3))
+        {
+            canvas.DrawText(line, textX, y, lineFont, p);
+            y += 32;
+        }
+        if (m.Tiles.Count > 0)
+        {
+            p.Color = Muted;
+            var noteFont = new SKFont(_regular, 18);
+            canvas.DrawText(Fit(Clean(m.Tiles[0].Label), noteFont, maxW), textX, y + 8, noteFont, p);
+        }
+
+        GoldLine(canvas, SpotHeight);
+        using var image = surface.Snapshot();
+        using var data = image.Encode(SKEncodedImageFormat.Jpeg, 90);
+        return data.ToArray();
+    }
+
+    /// <summary>Фон карточки: арт по ключу, растянутый «cover», под тёмной дымкой; без арта - старый закат.</summary>
+    private void CardBackdrop(SKCanvas canvas, string? bgKey, int height)
+    {
+        Background(canvas, height);
+        var art = bgKey is not null && _backgrounds.TryGetValue(bgKey, out var img) ? img : null;
+        using var p = new SKPaint { IsAntialias = true };
+        if (art is not null) Cover(canvas, art, new SKRect(0, 0, Width, height), p);
+        else if (_achievementBg is not null)
+        {
+            p.Color = SKColors.White.WithAlpha(150);
+            canvas.DrawImage(_achievementBg, new SKRect(0, 0, Width, Width * 360f / 800f), p);
+        }
+        // Дымка: слева темнее - там текст, справа светлее - там видно арт
+        p.Color = SKColors.White;
+        p.Shader = SKShader.CreateLinearGradient(
+            new SKPoint(0, 0), new SKPoint(Width, 0),
+            [new SKColor(8, 10, 26, 215), new SKColor(8, 10, 26, 150), new SKColor(8, 10, 26, 95)],
+            [0f, 0.55f, 1f], SKShaderTileMode.Clamp);
+        canvas.DrawRect(new SKRect(0, 0, Width, height), p);
+        p.Shader = SKShader.CreateLinearGradient(
+            new SKPoint(0, height * 0.45f), new SKPoint(0, height),
+            [new SKColor(8, 10, 26, 0), new SKColor(8, 10, 26, 220)], [0f, 1f], SKShaderTileMode.Clamp);
+        canvas.DrawRect(new SKRect(0, 0, Width, height), p);
+    }
+
+    private static void Cover(SKCanvas canvas, SKImage img, SKRect dst, SKPaint p)
+    {
+        var scale = Math.Max(dst.Width / img.Width, dst.Height / img.Height);
+        var w = dst.Width / scale;
+        var h = dst.Height / scale;
+        var src = new SKRect((img.Width - w) / 2, (img.Height - h) / 2, (img.Width + w) / 2, (img.Height + h) / 2);
+        canvas.DrawImage(img, src, dst, new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear), p);
+    }
+
+    private void Badge(SKCanvas canvas, string text, float top)
+    {
+        using var p = new SKPaint { IsAntialias = true };
+        var badgeFont = new SKFont(_medium, 15);
+        var badgeText = Clean(text).ToUpperInvariant();
+        var bw = badgeFont.MeasureText(badgeText) + 36;
+        var badge = new SKRect(Pad, top, Pad + bw, top + 34);
+        p.Color = new SKColor(10, 10, 24, 150);
+        canvas.DrawRoundRect(badge, 17, 17, p);
+        p.Color = Gold.WithAlpha(60);
+        canvas.DrawRoundRect(badge, 17, 17, p);
+        p.Color = Gold;
+        canvas.DrawText(badgeText, Pad + 18, badge.MidY + 6, badgeFont, p);
+    }
+
+    /// <summary>Круглый аватар с золотым кольцом и свечением; подпись - плашкой снизу.</summary>
+    private void AvatarCircle(SKCanvas canvas, SKImage img, float cx, float cy, float r, string? label, SKColor? ring = null)
+    {
+        var color = ring ?? Gold;
+        using var p = new SKPaint { IsAntialias = true };
+        if (r > 30)
+        {
+            p.Color = color.WithAlpha(120);
+            p.MaskFilter = SKMaskFilter.CreateBlur(SKBlurStyle.Normal, 18);
+            canvas.DrawCircle(cx, cy, r + 4, p);
+            p.MaskFilter = null;
+        }
+        canvas.Save();
+        using (var path = new SKPath())
+        {
+            path.AddCircle(cx, cy, r);
+            canvas.ClipPath(path, antialias: true);
+            Cover(canvas, img, new SKRect(cx - r, cy - r, cx + r, cy + r), p);
+        }
+        canvas.Restore();
+        p.Style = SKPaintStyle.Stroke;
+        p.StrokeWidth = r > 30 ? 5 : 2;
+        p.Color = color;
+        canvas.DrawCircle(cx, cy, r, p);
+        p.Style = SKPaintStyle.Fill;
+
+        if (!string.IsNullOrEmpty(label))
+        {
+            var font = new SKFont(_display, 17);
+            var text = Clean(label).ToUpperInvariant();
+            var w = font.MeasureText(text) + 26;
+            var pill = new SKRect(cx - w / 2, cy + r - 16, cx + w / 2, cy + r + 14);
+            p.Color = color;
+            canvas.DrawRoundRect(pill, 15, 15, p);
+            p.Color = new SKColor(30, 20, 4);
+            canvas.DrawText(text, cx, pill.MidY + 6, SKTextAlign.Center, font, p);
+        }
+    }
+
+    private static void GoldLine(SKCanvas canvas, int height)
+    {
+        using var line = new SKPaint { IsAntialias = true };
+        line.Shader = SKShader.CreateLinearGradient(
+            new SKPoint(0, 0), new SKPoint(Width, 0),
+            [Gold, Gold.WithAlpha(0)], [0f, 1f], SKShaderTileMode.Clamp);
+        canvas.DrawRect(new SKRect(0, height - 5, Width, height), line);
+    }
+
+    private static IEnumerable<string> Wrap(string text, SKFont font, float maxWidth)
+    {
+        var line = "";
+        foreach (var word in text.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var next = line.Length == 0 ? word : line + " " + word;
+            if (font.MeasureText(next) <= maxWidth || line.Length == 0) { line = next; continue; }
+            yield return line;
+            line = word;
+        }
+        if (line.Length > 0) yield return Fit(line, font, maxWidth);
+    }
+
+    /// <summary>Аватар игрока по ключу (king, barbarian...); null - не выбран или такого нет.</summary>
+    private SKImage? Avatar(string? key) =>
+        key is not null && _avatars.TryGetValue(key, out var img) ? img : null;
 
     /// <summary>Колода: восемь карт настоящими артами — ради этого картинки и затевались.</summary>
     /// <summary>
@@ -712,6 +872,23 @@ public class CardRenderer(IWebHostEnvironment env, IHttpClientFactory http, IMem
     /// уже обрезан.
     /// </summary>
     private readonly SKImage? _achievementBg = LoadImage(env, "AchievementBg.jpg");
+
+    /// <summary>Фоны карточек для чата: те же арты, что в приложении (Assets/bg/*.jpg).</summary>
+    private readonly Dictionary<string, SKImage> _backgrounds = LoadDir(env, "bg", ".jpg");
+
+    /// <summary>Аватары игроков (Assets/av/*.png): круглые портреты персонажей.</summary>
+    private readonly Dictionary<string, SKImage> _avatars = LoadDir(env, "av", ".png");
+
+    private static Dictionary<string, SKImage> LoadDir(IWebHostEnvironment env, string dir, string ext)
+    {
+        var result = new Dictionary<string, SKImage>(StringComparer.OrdinalIgnoreCase);
+        var path = Path.Combine(env.ContentRootPath, "Assets", dir);
+        if (!Directory.Exists(path)) return result;
+        foreach (var file in Directory.GetFiles(path, "*" + ext))
+            if (LoadImage(env, Path.Combine(dir, Path.GetFileName(file))) is { } img)
+                result[Path.GetFileNameWithoutExtension(file)] = img;
+        return result;
+    }
 
     /// <summary>
     /// Картинка из Assets. В отличие от шрифта её отсутствие не фатально: карточка

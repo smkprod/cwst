@@ -79,7 +79,7 @@ public class AnnounceAchievementUseCase(
         // Без публичного адреса картинку слать неоткуда — уходит текстом.
         // Сообщение без карточки лучше, чем отсутствие сообщения.
         var sent = photo is not null && await notifier.SendPhotoToChatAsync(
-            clan.TelegramChatId, photo, text, clan.TelegramMessageThreadId, ct);
+            clan.TelegramChatId, photo, text, clan.TelegramMessageThreadId, ct: ct);
 
         if (!sent)
             await notifier.SendToChatAsync(clan.TelegramChatId, text, clan.TelegramMessageThreadId, ct: ct);

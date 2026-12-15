@@ -226,7 +226,7 @@ public class TelegramNotificationSender(ITelegramBotClient bot) : INotificationS
     }
 
     public async Task<bool> SendPhotoToChatAsync(
-        long chatId, string photoUrl, string caption, int? threadId = null, CancellationToken ct = default)
+        long chatId, string photoUrl, string caption, int? threadId = null, bool html = false, CancellationToken ct = default)
     {
         try
         {
@@ -236,7 +236,8 @@ public class TelegramNotificationSender(ITelegramBotClient bot) : INotificationS
                 : new InlineKeyboardMarkup(InlineKeyboardButton.WithUrl("🎮 Открыть в Mini App", Tagged(appUrl, null, OpenSource.For(chatId))));
 
             await bot.SendPhoto(chatId, global::Telegram.Bot.Types.InputFile.FromUri(photoUrl),
-                caption: caption, replyMarkup: keyboard, messageThreadId: threadId, cancellationToken: ct);
+                caption: caption, parseMode: html ? ParseMode.Html : default, replyMarkup: keyboard,
+                messageThreadId: threadId, cancellationToken: ct);
             return true;
         }
         catch (ApiRequestException)

@@ -123,7 +123,7 @@ public class SendPerfectDayUseCase(
                     if (cardUrls.Card("perfect", p.PlayerTag) is { } photo)
                     {
                         sentWithPhoto = await notifier.SendPhotoToChatAsync(
-                            clan.TelegramChatId, photo, text, clan.TelegramMessageThreadId, ct);
+                            clan.TelegramChatId, photo, text, clan.TelegramMessageThreadId, ct: ct);
                     }
 
                     // Не первый раз — или картинку отправить не удалось. Текст уходит

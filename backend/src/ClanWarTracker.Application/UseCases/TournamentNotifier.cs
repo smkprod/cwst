@@ -146,7 +146,7 @@ public class TournamentNotifier(
             // Картинка не ушла — шлём текстом. Объявление чемпиона без картинки
             // лучше, чем отсутствие объявления.
             if (photoUrl is not null && await notifier.SendPhotoToChatAsync(
-                    target.Item1, photoUrl, text, target.Item2, ct))
+                    target.Item1, photoUrl, text, target.Item2, ct: ct))
                 return;
 
             await notifier.SendToChatAsync(target.Item1, text, target.Item2, ct: ct);
@@ -209,7 +209,7 @@ public class TournamentNotifier(
 
     private async Task PhotoAsync(long chatId, string photoUrl, string caption, CancellationToken ct)
     {
-        try { await notifier.SendPhotoToChatAsync(chatId, photoUrl, caption, null, ct); }
+        try { await notifier.SendPhotoToChatAsync(chatId, photoUrl, caption, null, ct: ct); }
         catch { /* личка могла быть закрыта — объявление в чат это не отменяет */ }
     }
 }

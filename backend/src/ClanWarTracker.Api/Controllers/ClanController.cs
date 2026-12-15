@@ -28,6 +28,7 @@ public class ClanController(
     GetSeasonArchiveUseCase getSeasonArchive,
     NudgePlayersUseCase nudge,
     InviteUnlinkedUseCase invite,
+    ClanFunUseCase clanFun,
     IPlayerRepository players,
     IClanRepository clans,
     IWarBattleRepository warBattles,
@@ -674,6 +675,61 @@ public class ClanController(
             ? Conflict(new { error = "no_war_day", message = "Сейчас не день войны — пинать некого" })
             : Ok(result);
     }
+
+    public record WheelRequest(string? Pool, string? Prize);
+    public record AwardRequest(string PlayerTag, string Kind, string? Note);
+
+    /// <summary>GET /api/clans/my/fun — последние колёса и награды клана, сколько ещё можно сегодня.</summary>
+    [HttpGet("my/fun")]
+    public async Task<IActionResult> GetFun(CancellationToken ct)
+    {
+        var (_, clan, error) = await ResolvePlayerClanAsync(ct);
+        if (error is not null) return error;
+        return Ok(await clanFun.RecentAsync(clan!.Id, ct));
+    }
+
+    /// <summary>POST /api/clans/my/fun/wheel — колесо удачи: случайный победитель из клана, пост в чат.</summary>
+    [HttpPost("my/fun/wheel")]
+    public async Task<IActionResult> SpinWheel([FromBody] WheelRequest req, CancellationToken ct)
+    {
+        var (player, clan, deny) = await FunAccessAsync(ct);
+        if (deny is not null) return deny;
+        var userId = (long)HttpContext.Items["TelegramUserId"]!;
+        var r = await clanFun.SpinAsync(clan!, req.Pool ?? "all", req.Prize, player!.Name, userId, ct);
+        return FunResult(r.Outcome, r);
+    }
+
+    /// <summary>POST /api/clans/my/fun/award — награда игроку от главы: значок в составе на неделю и пост в чат.</summary>
+    [HttpPost("my/fun/award")]
+    public async Task<IActionResult> GiveAward([FromBody] AwardRequest req, CancellationToken ct)
+    {
+        var (player, clan, deny) = await FunAccessAsync(ct);
+        if (deny is not null) return deny;
+        var userId = (long)HttpContext.Items["TelegramUserId"]!;
+        var tag = LinkPlayerUseCase.Normalize(req.PlayerTag ?? "");
+        var r = await clanFun.AwardAsync(clan!, tag, req.Kind ?? "", req.Note, player!.Name, userId, ct);
+        return FunResult(r.Outcome, r);
+    }
+
+    /// <summary>Колесо и награды - только главе, соруководителю или админу чата; модератору в просмотре - нет.</summary>
+    private async Task<(Player? Player, Clan? Clan, IActionResult? Deny)> FunAccessAsync(CancellationToken ct)
+    {
+        var (player, clan, error) = await ResolvePlayerClanAsync(ct);
+        if (error is not null) return (null, null, error);
+        if (DenyReadOnlyAdmin() is { } readOnly) return (null, null, readOnly);
+        if (!await CanManageAsync(clan!, player!, ct))
+            return (null, null, StatusCode(403, new { error = "not_leader" }));
+        return (player, clan, null);
+    }
+
+    private IActionResult FunResult(ClanFunUseCase.Outcome outcome, object body) => outcome switch
+    {
+        ClanFunUseCase.Outcome.Ok => Ok(body),
+        ClanFunUseCase.Outcome.Limit => StatusCode(429, new { error = "fun_limit" }),
+        ClanFunUseCase.Outcome.EmptyPool => Conflict(new { error = "empty_pool" }),
+        ClanFunUseCase.Outcome.NotInClan => NotFound(new { error = "not_in_clan" }),
+        _ => BadRequest(new { error = "unknown_kind" }),
+    };
 
     /// <summary>
     /// POST /api/clans/my/invite-unlinked — пост в чат клана: кто из состава ещё не привязал

@@ -31,6 +31,7 @@ import './styles/ui-quests.css'
 import './styles/ui-warprep.css'
 import './styles/ui-winter.css'
 import './styles/ui-advent.css'
+import './styles/ui-fun.css'
 import './styles/ui-wrapped.css'
 import { applyWinterTheme } from './lib/winter'
 

@@ -778,3 +778,12 @@ public interface IAdventRepository
     /// <summary>Сколько людей открыли хотя бы одно окошко.</summary>
     Task<int> PlayersAsync(CancellationToken ct = default);
 }
+
+/// <summary>Развлечения клана: колесо удачи и награды от главы.</summary>
+public interface IClanFunRepository
+{
+    Task AddAsync(ClanFunEvent e, CancellationToken ct = default);
+
+    /// <summary>События клана с момента since, новые первыми.</summary>
+    Task<List<ClanFunEvent>> SinceAsync(int clanId, DateTime sinceUtc, CancellationToken ct = default);
+}

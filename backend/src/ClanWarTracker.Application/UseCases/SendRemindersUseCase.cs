@@ -10,7 +10,8 @@ public class SendRemindersUseCase(
     IClanRepository clans,
     IPlayerRepository players,
     INotificationSender notifier,
-    WarPepTalkUseCase pepTalk)
+    WarPepTalkUseCase pepTalk,
+    ICardUrls cardUrls)
 {
     /// <summary>Минимальный интервал между напоминаниями одному игроку.</summary>
     private static readonly TimeSpan ReminderCooldown = TimeSpan.FromHours(6);
@@ -114,8 +115,13 @@ public class SendRemindersUseCase(
                 if (intro is not null) parts.Insert(0, intro);
                 try
                 {
-                    await notifier.SendToChatAsync(clan.TelegramChatId, string.Join("\n\n", parts),
-                        clan.PingThread, html: true, ct: ct);
+                    // Картинкой: сколько не доиграли и сколько колод осталось - крупно, упоминания - подписью
+                    var text = string.Join("\n\n", parts);
+                    var card = SlackersCard.Build(clan, t, ChatCardText.For(t).ReminderBadge, CardBackgrounds.Reminder,
+                        timeLeft, slackers, roster.Count, taggable.Count);
+                    await ChatPhoto.PostAsync(notifier, clan.TelegramChatId, clan.PingThread,
+                        cardUrls.Summary(card), text, card.Badge,
+                        () => notifier.SendToChatAsync(clan.TelegramChatId, text, clan.PingThread, html: true, ct: ct), ct);
                     // Сводка ушла — тегнутым тоже засчитываем «пинок» (один раз за военный день)
                     foreach (var s in taggable) nudgedTags.Add(s.PlayerTag);
                 }

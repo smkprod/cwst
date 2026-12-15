@@ -116,6 +116,7 @@ public static class DependencyInjection
         services.AddScoped<IRespectRepository, RespectRepository>();
         services.AddScoped<IActivityRepository, ActivityRepository>();
         services.AddScoped<IAdventRepository, AdventRepository>();
+        services.AddScoped<IClanFunRepository, ClanFunRepository>();
         services.AddScoped<IAppOpenRepository, AppOpenRepository>();
         services.AddScoped<IFunnelRepository, FunnelRepository>();
         services.AddScoped<IFeedbackRepository, FeedbackRepository>();
@@ -346,6 +347,25 @@ END $$;");
             "ALTER TABLE \"Clans\" ADD COLUMN IF NOT EXISTS \"TelegramMessageThreadId\" integer;");
         await db.Database.ExecuteSqlRawAsync(
             "ALTER TABLE \"Clans\" ADD COLUMN IF NOT EXISTS \"PingThreadId\" integer;");
+        // Аватар игрока: персонаж из набора, виден в составе и на картинках бота
+        await db.Database.ExecuteSqlRawAsync(
+            "ALTER TABLE \"Players\" ADD COLUMN IF NOT EXISTS \"AvatarKey\" text;");
+        // Развлечения клана: колесо удачи и награды от главы
+        await db.Database.ExecuteSqlRawAsync(@"
+CREATE TABLE IF NOT EXISTS ""ClanFunEvents"" (
+    ""Id"" serial PRIMARY KEY,
+    ""ClanId"" integer NOT NULL,
+    ""Type"" text NOT NULL,
+    ""PlayerTag"" text NOT NULL,
+    ""PlayerName"" text NOT NULL,
+    ""Kind"" text NOT NULL,
+    ""Note"" text,
+    ""ByName"" text NOT NULL,
+    ""ByTelegramUserId"" bigint NOT NULL,
+    ""CreatedUtc"" timestamptz NOT NULL
+);");
+        await db.Database.ExecuteSqlRawAsync(
+            "CREATE INDEX IF NOT EXISTS \"IX_ClanFunEvents_ClanId_CreatedUtc\" ON \"ClanFunEvents\" (\"ClanId\", \"CreatedUtc\");");
         // Новогодний календарь: кто какие окошки открыл
         await db.Database.ExecuteSqlRawAsync(@"
 CREATE TABLE IF NOT EXISTS ""AdventOpens"" (

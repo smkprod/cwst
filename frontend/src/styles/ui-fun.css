@@ -1,0 +1,65 @@
+/* --- Аватары игроков и развлечения клана (колесо удачи, награды) --- */
+.pl-avatar { width: 22px; height: 22px; flex-shrink: 0; border-radius: 50%; object-fit: cover; vertical-align: middle; margin-right: 6px;
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.35); }
+.podium-spot .pl-avatar { width: 34px; height: 34px; margin: 0 auto 2px; display: block; box-shadow: 0 0 0 2px rgba(255, 200, 61, 0.7); }
+.pl-award { display: inline-flex; align-items: center; margin-left: 4px; font-size: 13px; line-height: 1; }
+
+.fun-lead { margin: 2px 0 12px; }
+.fun-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.fun-btn { position: relative; overflow: hidden; display: grid; justify-items: start; gap: 2px; padding: 14px 12px; border-radius: 16px; border: 0;
+  cursor: pointer; font: inherit; color: #fff; text-align: left; }
+.fun-btn b { font-size: 15px; }
+.fun-btn small { font-size: 12px; opacity: 0.85; }
+.fun-btn-emoji { font-size: 26px; line-height: 1; margin-bottom: 4px; }
+.fun-btn-wheel { background: linear-gradient(135deg, #7c3aed, #3b82f6); box-shadow: 0 8px 20px rgba(124, 58, 237, 0.3); }
+.fun-btn-award { background: linear-gradient(135deg, #f59e0b, #ef4444); box-shadow: 0 8px 20px rgba(245, 158, 11, 0.3); }
+.fun-btn:active { transform: scale(0.98); }
+.fun-log { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }
+.fun-log li { display: flex; align-items: center; gap: 8px; font-size: 13px; min-width: 0; }
+.fun-log b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 45%; }
+.fun-log em { font-style: normal; color: var(--text-muted, #9aa3c7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fun-left { margin: 10px 0 0; }
+
+.fun-sheet { display: flex; flex-direction: column; gap: 8px; }
+.fun-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-muted, #9aa3c7); margin-top: 6px; }
+.fun-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.fun-chip { padding: 8px 12px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.05);
+  color: inherit; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.fun-chip-on { background: linear-gradient(135deg, #7c3aed, #3b82f6); border-color: transparent; color: #fff; }
+.fun-input { width: 100%; box-sizing: border-box; padding: 11px 12px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05); color: inherit; font: inherit; font-size: 15px; }
+.fun-go { margin-top: 10px; padding: 14px; border: 0; border-radius: 14px; font: inherit; font-size: 16px; font-weight: 900; color: #fff; cursor: pointer;
+  background: linear-gradient(135deg, #7c3aed, #3b82f6); box-shadow: 0 8px 22px rgba(124, 58, 237, 0.35); }
+.fun-go:disabled { opacity: 0.55; }
+.fun-error { margin: 4px 0 0; color: #ff8a8a; font-size: 13px; font-weight: 700; }
+
+/* Табло колеса: имя мелькает, победитель - с аватаром и вспышкой */
+.fun-wheel { display: grid; justify-items: center; align-content: center; gap: 8px; min-height: 150px; padding: 16px; border-radius: 20px; text-align: center;
+  background: radial-gradient(120% 90% at 50% 0%, rgba(124, 58, 237, 0.35), transparent 70%), rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1); }
+.fun-wheel .pl-avatar { width: 72px; height: 72px; margin: 0; box-shadow: 0 0 0 3px #ffc83d, 0 0 26px rgba(255, 200, 61, 0.55); animation: funPop 0.6s cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+.fun-wheel-name { font-size: 26px; font-weight: 900; letter-spacing: -0.3px; word-break: break-word; }
+.fun-wheel-spin .fun-wheel-name { color: #c4b5fd; }
+.fun-wheel-done .fun-wheel-name { color: #ffc83d; text-shadow: 0 0 22px rgba(255, 200, 61, 0.5); animation: funPop 0.6s cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+.fun-wheel-sub { font-size: 13px; color: var(--text-muted, #9aa3c7); font-weight: 700; }
+@keyframes funPop { from { transform: scale(0.6); opacity: 0; } }
+
+.fun-players { display: flex; flex-wrap: wrap; gap: 6px; max-height: 168px; overflow-y: auto; }
+.fun-players button, .fun-picked { display: inline-flex; align-items: center; gap: 2px; padding: 7px 10px; border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.05); color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
+.fun-picked { align-self: flex-start; gap: 6px; border-color: rgba(255, 200, 61, 0.6); }
+.fun-kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.fun-kind { display: flex; align-items: center; gap: 8px; padding: 10px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04); color: inherit; font: inherit; font-size: 13px; font-weight: 700; text-align: left; cursor: pointer; }
+.fun-kind span { font-size: 18px; }
+.fun-kind-on { border-color: #ffc83d; background: rgba(255, 200, 61, 0.14); }
+
+/* Выбор аватара */
+.av-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.av-pick { position: relative; aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.av-pick img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.15); transition: transform 0.15s; }
+.av-pick-on img { box-shadow: 0 0 0 3px #ffc83d, 0 0 16px rgba(255, 200, 61, 0.5); transform: scale(1.06); }
+.av-pick-saving { opacity: 0.6; }
+.av-check { position: absolute; right: -2px; bottom: -2px; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%;
+  background: #ffc83d; color: #2a1200; }
+@media (max-width: 360px) { .av-grid { grid-template-columns: repeat(3, 1fr); } }

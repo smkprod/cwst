@@ -49,6 +49,20 @@ export interface Marked {
   badgeKey?: string | null
   badgeLevel?: number
   backgroundKey?: BackgroundKey | null
+  avatarKey?: string | null
+  awardKey?: string | null
+}
+
+/** Награды от главы: эмодзи у имени в составе и рейтинге. */
+export const AWARD_EMOJI: Record<string, string> = {
+  wall: '🛡', sniper: '🎯', soul: '❤️', machine: '⚙️', rocket: '🚀', donor: '🎁', comeback: '🔥', legend: '👑',
+}
+export const AWARD_KINDS = Object.keys(AWARD_EMOJI)
+
+/** Аватар игрока кружком перед именем; не выбран - ничего. */
+export function PlayerAvatar({ k, size = 22 }: { k?: string | null; size?: number }) {
+  if (!k) return null
+  return <img className="pl-avatar" src={`/av/${k}.webp`} alt="" width={size} height={size} loading="lazy" />
 }
 
 /** Значок витрины и звезда спонсора рядом с именем. */
@@ -56,6 +70,7 @@ export function SponsorMarks({ of }: { of: Marked }) {
   const level = of.badgeLevel ?? 0
   return (
     <>
+      {of.awardKey && AWARD_EMOJI[of.awardKey] && <span className="pl-award">{AWARD_EMOJI[of.awardKey]}</span>}
       {of.badgeKey && level > 0 && (
         <span className={`hall-badge pl-badge-icon ${LEVEL_CLS[level] ?? ''}`}>
           <BadgeIcon badge={of.badgeKey} size={13} />
