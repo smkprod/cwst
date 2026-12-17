@@ -74,7 +74,29 @@ public class WarCheckWorker(IServiceScopeFactory scopeFactory, ILogger<WarCheckW
             RunDailyDigestLoopAsync(stoppingToken),
             RunChannelLoopAsync(stoppingToken),
             RunJarLoopAsync(stoppingToken),
-            RunClanChallengeLoopAsync(stoppingToken));
+            RunClanChallengeLoopAsync(stoppingToken),
+            RunScheduledBroadcastLoopAsync(stoppingToken));
+    }
+
+    /// <summary>Отложенные рассылки владельца: раз в минуту отправляем созревшие.</summary>
+    private async Task RunScheduledBroadcastLoopAsync(CancellationToken stoppingToken)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromMinutes(1));
+        do
+        {
+            try
+            {
+                using var scope = scopeFactory.CreateScope();
+                var sent = await scope.ServiceProvider.GetRequiredService<ScheduledBroadcastUseCase>().TickAsync(stoppingToken);
+                if (sent > 0) logger.LogInformation("Scheduled broadcasts sent: {Count}", sent);
+            }
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { throw; }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Scheduled broadcast tick failed");
+            }
+        }
+        while (await timer.WaitForNextTickAsync(stoppingToken));
     }
 
     /// <summary>

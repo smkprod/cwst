@@ -118,6 +118,8 @@ public static class DependencyInjection
         services.AddScoped<IAdventRepository, AdventRepository>();
         services.AddScoped<IClanFunRepository, ClanFunRepository>();
         services.AddScoped<IClanChallengeRepository, ClanChallengeRepository>();
+        services.AddScoped<IPlayerAccountRepository, PlayerAccountRepository>();
+        services.AddScoped<IScheduledBroadcastRepository, ScheduledBroadcastRepository>();
         services.AddScoped<IAppOpenRepository, AppOpenRepository>();
         services.AddScoped<IFunnelRepository, FunnelRepository>();
         services.AddScoped<IFeedbackRepository, FeedbackRepository>();
@@ -388,6 +390,35 @@ CREATE TABLE IF NOT EXISTS ""ClanChallenges"" (
 );");
         await db.Database.ExecuteSqlRawAsync(
             "CREATE INDEX IF NOT EXISTS \"IX_ClanChallenges_ClanId\" ON \"ClanChallenges\" (\"ClanId\");");
+        // Твинки: сохранённые аккаунты человека
+        await db.Database.ExecuteSqlRawAsync(@"
+CREATE TABLE IF NOT EXISTS ""PlayerAccounts"" (
+    ""Id"" serial PRIMARY KEY,
+    ""TelegramUserId"" bigint NOT NULL,
+    ""PlayerTag"" text NOT NULL,
+    ""Name"" text NOT NULL,
+    ""AddedUtc"" timestamptz NOT NULL
+);");
+        await db.Database.ExecuteSqlRawAsync(
+            "CREATE UNIQUE INDEX IF NOT EXISTS \"IX_PlayerAccounts_TelegramUserId_PlayerTag\" ON \"PlayerAccounts\" (\"TelegramUserId\", \"PlayerTag\");");
+        // Отложенные рассылки владельца
+        await db.Database.ExecuteSqlRawAsync(@"
+CREATE TABLE IF NOT EXISTS ""ScheduledBroadcasts"" (
+    ""Id"" serial PRIMARY KEY,
+    ""Text"" text NOT NULL,
+    ""ToDm"" boolean NOT NULL,
+    ""ToChats"" boolean NOT NULL,
+    ""PhotoIdsJson"" text,
+    ""SendAtUtc"" timestamptz NOT NULL,
+    ""CreatedByTelegramUserId"" bigint NOT NULL,
+    ""CreatedUtc"" timestamptz NOT NULL,
+    ""Status"" text NOT NULL,
+    ""SentDm"" integer NOT NULL DEFAULT 0,
+    ""SentChats"" integer NOT NULL DEFAULT 0,
+    ""FailedDm"" integer NOT NULL DEFAULT 0,
+    ""FailedChats"" integer NOT NULL DEFAULT 0,
+    ""SentUtc"" timestamptz
+);");
         // Новогодний календарь: кто какие окошки открыл
         await db.Database.ExecuteSqlRawAsync(@"
 CREATE TABLE IF NOT EXISTS ""AdventOpens"" (

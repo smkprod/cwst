@@ -1701,6 +1701,9 @@ const ru = {
     chGiftOn: 'Плюс в подарок включён — новые участники получают его сами',
     chGiftDone: 'Выдано: {n}',
     bcStarted: 'Рассылка пошла. Итог пришлю тебе в личку, когда закончу.',
+    bcWhenNow: 'Сейчас', bcWhenLater: 'Запланировать', bcWhenLabel: 'Когда отправить (твоё время)',
+    bcScheduled: 'Запланировано на {date}. Бот отправит её сам и пришлёт итог в личку.', bcScheduleBtn: 'Запланировать рассылку', bcBadTime: 'Выбери время в будущем (до 60 дней).',
+    bcPlanned: 'Запланированные', bcCancel: 'Отменить', bcStatusPending: 'ждёт', bcStatusSending: 'уходит…', bcStatusSent: 'ушла: {dm} в личку · {chats} в чаты', bcPhotosN: '📷 {n}',
     bcAddPhotos: 'Добавить скрины',
     bcPhotosHint: 'До 10 картинок. Сначала они придут тебе в личку — это превью, потом всем.',
     bcUploadFail: 'Не удалось загрузить картинки. Нажми «Старт» в личке с ботом и попробуй ещё раз.',
@@ -2382,6 +2385,20 @@ const ru = {
     howItWorks: "Бот объявит челлендж в чате картинкой, будет считать медали КВ каждого с этого момента и сам подведёт итог. Неделя КВ кончится раньше — итог тоже раньше.",
     errActive: "Уже идёт челлендж — дождись итога или отмени его.",
     errNoWar: "Сейчас нет данных о КВ клана — попробуй позже.",
+  },
+
+  acc: {
+    title: "Мои аккаунты",
+    lead: "Твинки и основной: сохрани несколько аккаунтов и переключайся — бот, клан и статистика перейдут на выбранный.",
+    active: "сейчас",
+    switch: "Переключить",
+    remove: "Убрать",
+    addPh: "#ТЕГ твинка",
+    add: "Добавить",
+    switching: "Переключаю…",
+    errNotFound: "Такого тега нет в Clash Royale.",
+    errLimit: "Максимум 6 аккаунтов.",
+    errGeneric: "Не получилось. Попробуй ещё раз.",
   },
 
   fb: {
@@ -4263,6 +4280,9 @@ const uk: Translations = {
     chGiftOn: 'Плюс у подарунок увімкнено — нові учасники отримують його самі',
     chGiftDone: 'Видано: {n}',
     bcStarted: 'Розсилка пішла. Підсумок надішлю тобі в особисті, коли закінчу.',
+    bcWhenNow: 'Зараз', bcWhenLater: 'Запланувати', bcWhenLabel: 'Коли надіслати (твій час)',
+    bcScheduled: 'Заплановано на {date}. Бот надішле її сам і пришле підсумок в особисті.', bcScheduleBtn: 'Запланувати розсилку', bcBadTime: 'Обери час у майбутньому (до 60 днів).',
+    bcPlanned: 'Заплановані', bcCancel: 'Скасувати', bcStatusPending: 'чекає', bcStatusSending: 'надсилається…', bcStatusSent: 'пішла: {dm} в особисті · {chats} у чати', bcPhotosN: '📷 {n}',
     bcAddPhotos: 'Додати скріни',
     bcPhotosHint: 'До 10 картинок. Спершу вони прийдуть тобі в особисті — це прев’ю, потім усім.',
     bcUploadFail: 'Не вдалося завантажити картинки. Натисни «Старт» в особистих із ботом і спробуй ще раз.',
@@ -4944,6 +4964,20 @@ const uk: Translations = {
     howItWorks: "Бот оголосить челендж у чаті картинкою, рахуватиме медалі КВ кожного з цього моменту й сам підбʼє підсумок. Тиждень КВ скінчиться раніше — підсумок теж раніше.",
     errActive: "Челендж уже йде — дочекайся підсумку або скасуй його.",
     errNoWar: "Зараз немає даних про КВ клану — спробуй пізніше.",
+  },
+
+  acc: {
+    title: "Мої акаунти",
+    lead: "Твінки й основний: збережи кілька акаунтів і перемикайся — бот, клан і статистика перейдуть на обраний.",
+    active: "зараз",
+    switch: "Перемкнути",
+    remove: "Прибрати",
+    addPh: "#ТЕГ твінка",
+    add: "Додати",
+    switching: "Перемикаю…",
+    errNotFound: "Такого тегу немає в Clash Royale.",
+    errLimit: "Максимум 6 акаунтів.",
+    errGeneric: "Не вийшло. Спробуй ще раз.",
   },
 
   fb: {
@@ -6823,6 +6857,9 @@ const en: Translations = {
     chGiftOn: 'Plus gift is on — new participants get it automatically',
     chGiftDone: 'Granted: {n}',
     bcStarted: 'Broadcast started. I’ll DM you the result when it’s done.',
+    bcWhenNow: 'Now', bcWhenLater: 'Schedule', bcWhenLabel: 'When to send (your time)',
+    bcScheduled: 'Scheduled for {date}. I’ll send it and DM you the result.', bcScheduleBtn: 'Schedule broadcast', bcBadTime: 'Pick a time in the future (up to 60 days).',
+    bcPlanned: 'Scheduled', bcCancel: 'Cancel', bcStatusPending: 'waiting', bcStatusSending: 'sending…', bcStatusSent: 'sent: {dm} DMs · {chats} chats', bcPhotosN: '📷 {n}',
     bcAddPhotos: 'Add screenshots',
     bcPhotosHint: 'Up to 10 images. They come to your DM first as a preview, then to everyone.',
     bcUploadFail: 'Couldn’t upload the images. Press «Start» in your chat with the bot and try again.',
@@ -7504,6 +7541,20 @@ const en: Translations = {
     howItWorks: "The bot announces the challenge in chat as a picture, counts everyone’s war medals from now on and posts the results itself. If the war week ends earlier, results come earlier.",
     errActive: "A challenge is already running — wait for the results or cancel it.",
     errNoWar: "No clan war data right now — try later.",
+  },
+
+  acc: {
+    title: "My accounts",
+    lead: "Main and alts: save several accounts and switch — the bot, clan and stats follow the one you pick.",
+    active: "current",
+    switch: "Switch",
+    remove: "Remove",
+    addPh: "#TAG of your alt",
+    add: "Add",
+    switching: "Switching…",
+    errNotFound: "No such tag in Clash Royale.",
+    errLimit: "Up to 6 accounts.",
+    errGeneric: "Something went wrong. Try again.",
   },
 
   fb: {

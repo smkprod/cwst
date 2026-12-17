@@ -1,5 +1,5 @@
 import { initData } from './telegram'
-import type { Dashboard, OwnerFunnel, FeedbackMine, OwnerFeedback, LinkCandidates, OwnerEngagement, AppConfig, MenuTab, BackgroundKey, ClanDesignKey, ClanPage, PlayerPage, HallOfFame, OwnerSponsor, Moderator, ServiceIdentity, ServicePermission, BroadcastTarget, TopStatus, SponsorSales, CampaignFunnel, ClanDiscipline, ClanHistory, ClanOverview, ClanRanking, ClanStatus, ClanWarLog, DeckSuggestions, GameTournament, GlobalTop, LinkedPlayer, MyStats, NotificationSettings, NudgeResult, OwnerClan, OwnerClanDetail, OwnerStats, PlayerHistory, PlayerProfile, PlayerTournamentHistory, RaceScout, ScoutPlus, ScoutPlayerPlay, ClanHq, AiText, TrainerPlan, DailyQuests, WarPrepSummary, WarPrepMember, TournamentMode, RecruitmentCandidates, RecruitmentStatus, Achievements, WhatsNew, RespectStatus, SeasonArchive, SeasonBreakdown, SeasonStats, TopMeta, MetaDecks, BattleAnalysis, PlayerSheet, PlusStatus, OwnerPlus, JarOrder, OwnerJar, ClanProspect, Wrapped, TiltProfile, Challenge, OwnerChallenge, OwnerFoundPlayer, TrackerState, MatchHistory, MatchReport, TopPlayerRow, TopPlayerDetail, DuelLeague, Tournament, TournamentSummary, WarJournal, Studio, StudioChallengeRequest, CreatorChallengeCard, ChannelState, ChannelToggle, BuilderCard, BuilderDecks, BuilderWar, BuilderQuery, DeckLab, AdventStatus, AdventOpenResult, ClanFun, WheelResult, ClanChallengeStatus } from '../types'
+import type { Dashboard, OwnerFunnel, FeedbackMine, OwnerFeedback, LinkCandidates, OwnerEngagement, AppConfig, MenuTab, BackgroundKey, ClanDesignKey, ClanPage, PlayerPage, HallOfFame, OwnerSponsor, Moderator, ServiceIdentity, ServicePermission, BroadcastTarget, TopStatus, SponsorSales, CampaignFunnel, ClanDiscipline, ClanHistory, ClanOverview, ClanRanking, ClanStatus, ClanWarLog, DeckSuggestions, GameTournament, GlobalTop, LinkedPlayer, MyStats, NotificationSettings, NudgeResult, OwnerClan, OwnerClanDetail, OwnerStats, PlayerHistory, PlayerProfile, PlayerTournamentHistory, RaceScout, ScoutPlus, ScoutPlayerPlay, ClanHq, AiText, TrainerPlan, DailyQuests, WarPrepSummary, WarPrepMember, TournamentMode, RecruitmentCandidates, RecruitmentStatus, Achievements, WhatsNew, RespectStatus, SeasonArchive, SeasonBreakdown, SeasonStats, TopMeta, MetaDecks, BattleAnalysis, PlayerSheet, PlusStatus, OwnerPlus, JarOrder, OwnerJar, ClanProspect, Wrapped, TiltProfile, Challenge, OwnerChallenge, OwnerFoundPlayer, TrackerState, MatchHistory, MatchReport, TopPlayerRow, TopPlayerDetail, DuelLeague, Tournament, TournamentSummary, WarJournal, Studio, StudioChallengeRequest, CreatorChallengeCard, ChannelState, ChannelToggle, BuilderCard, BuilderDecks, BuilderWar, BuilderQuery, DeckLab, AdventStatus, AdventOpenResult, ClanFun, WheelResult, ClanChallengeStatus, ScheduledBroadcast, PlayerAccount } from '../types'
 
 // Адрес API вынесен в отдельный модуль: им же пользуются виджеты OBS, которым
 // нельзя тянуть сюда Telegram (см. apiBase.ts).
@@ -538,20 +538,28 @@ export const api = {
   ownerGetClanDetail: (clanId: number) => request<OwnerClanDetail>(`/api/owner/clans/${clanId}`),
   ownerDeleteClan: (clanId: number) =>
     request<{ ok: boolean }>(`/api/owner/clans/${clanId}`, { method: 'DELETE' }),
-  ownerBroadcast: (text: string, target: BroadcastTarget) =>
-    request<{ started: boolean }>('/api/owner/broadcast', {
+  ownerBroadcast: (text: string, target: BroadcastTarget, sendAt?: string) =>
+    request<{ started?: boolean; scheduled?: ScheduledBroadcast }>('/api/owner/broadcast', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text, target }),
+      body: JSON.stringify({ text, target, sendAt }),
     }),
   /** Рассылка со скринами: multipart, заголовок Content-Type браузер ставит сам. */
-  ownerBroadcastMedia: (text: string, target: BroadcastTarget, photos: Blob[]) => {
+  ownerBroadcastMedia: (text: string, target: BroadcastTarget, photos: Blob[], sendAt?: string) => {
     const form = new FormData()
     form.append('text', text)
     form.append('target', target)
+    if (sendAt) form.append('sendAt', sendAt)
     photos.forEach((p, i) => form.append('photos', p, `shot-${i + 1}.jpg`))
-    return request<{ started: boolean; photos: number }>('/api/owner/broadcast/media', { method: 'POST', body: form }, 60_000)
+    return request<{ started?: boolean; scheduled?: ScheduledBroadcast; photos: number }>('/api/owner/broadcast/media', { method: 'POST', body: form }, 60_000)
   },
+  ownerScheduled: () => request<ScheduledBroadcast[]>('/api/owner/broadcast/scheduled'),
+  ownerCancelScheduled: (id: number) =>
+    request<{ cancelled: boolean }>(`/api/owner/broadcast/scheduled/${id}/cancel`, { method: 'POST' }),
+  getAccounts: () => request<PlayerAccount[]>('/api/players/me/accounts'),
+  addAccount: (tag: string) => postJson<PlayerAccount[]>('/api/players/me/accounts', { tag }),
+  switchAccount: (tag: string) => postJson<PlayerAccount[]>('/api/players/me/accounts/switch', { tag }),
+  removeAccount: (tag: string) => postJson<PlayerAccount[]>('/api/players/me/accounts/remove', { tag }),
 
   // Турниры
   /** Привязать себя к игроку, не выходя из приложения. */

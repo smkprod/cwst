@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api, ApiError, adminClan } from '../lib/api'
-import type { OwnerEngagement, OwnerFeedback, OwnerFunnel, FunnelTotals, MenuTab, BroadcastTarget, Moderator, OwnerClan, OwnerClanDetail, OwnerPlus, OwnerJar, ClanProspect, OwnerChallenge, OwnerFoundPlayer, OwnerSponsor, OwnerStats, ServiceIdentity, ServicePermission, SponsorSales, TopStatus, CampaignFunnel } from '../types'
+import type { OwnerEngagement, OwnerFeedback, OwnerFunnel, FunnelTotals, MenuTab, BroadcastTarget, Moderator, OwnerClan, OwnerClanDetail, OwnerPlus, OwnerJar, ClanProspect, OwnerChallenge, OwnerFoundPlayer, OwnerSponsor, OwnerStats, ServiceIdentity, ServicePermission, SponsorSales, TopStatus, CampaignFunnel, ScheduledBroadcast } from '../types'
 
 /** «Можно ли мне вот это». Прокидывается вниз, чтобы правила жили в одном месте. */
 type Can = (p: ServicePermission) => boolean
@@ -764,7 +764,7 @@ function ClanCard({ clan: c, onChanged, can, t }: {
 
 /* ---------- Рассылка ---------- */
 
-function BroadcastBox({ dmCount, chatCount, t }: { dmCount: number; chatCount: number; t: Translations }) {
+export function BroadcastBox({ dmCount, chatCount, t }: { dmCount: number; chatCount: number; t: Translations }) {
   const [text, setText] = useState('')
   const [target, setTarget] = useState<BroadcastTarget>('both')
   const [busy, setBusy] = useState(false)
@@ -772,6 +772,12 @@ function BroadcastBox({ dmCount, chatCount, t }: { dmCount: number; chatCount: n
   const [result, setResult] = useState<string | null>(null)
   const [photos, setPhotos] = useState<{ blob: Blob; url: string }[]>([])
   const [preparing, setPreparing] = useState(false)
+  // Отложенная отправка: время в часовом поясе владельца, на сервер - в UTC
+  const [later, setLater] = useState(false)
+  const [at, setAt] = useState('')
+  const [planned, setPlanned] = useState<ScheduledBroadcast[]>([])
+  const loadPlanned = () => api.ownerScheduled().then(setPlanned).catch(() => { /* без списка - не страшно */ })
+  useEffect(() => { loadPlanned() }, [])
 
   // Превью живут как object URL — освобождаем, когда картинку убрали или окно закрыли.
   // Ref, а не зависимость от photos: иначе при добавлении новой гасли бы старые превью.
@@ -807,21 +813,30 @@ function BroadcastBox({ dmCount, chatCount, t }: { dmCount: number; chatCount: n
     willChats ? `${chatCount} ${t.owner.bcChatsUnit}` : null,
   ].filter(Boolean).join(' · ')
 
+  const sendAt = later && at ? new Date(at) : null
+  const badTime = later && (!sendAt || isNaN(sendAt.getTime()) || sendAt.getTime() < Date.now() + 60_000)
+
   const send = async () => {
     haptic('medium')
+    if (badTime) { setResult(t.owner.bcBadTime); return }
     if (!confirm) { setConfirm(true); return }
     setBusy(true)
     setResult(null)
     try {
-      if (photos.length > 0) await api.ownerBroadcastMedia(text.trim(), target, photos.map(p => p.blob))
-      else await api.ownerBroadcast(text.trim(), target)
+      const iso = sendAt ? sendAt.toISOString() : undefined
+      if (photos.length > 0) await api.ownerBroadcastMedia(text.trim(), target, photos.map(p => p.blob), iso)
+      else await api.ownerBroadcast(text.trim(), target, iso)
       hapticNotify('success')
-      setResult(t.owner.bcStarted)
+      setResult(sendAt ? t.owner.bcScheduled.replace('{date}', sendAt.toLocaleString(t.dateLocale, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })) : t.owner.bcStarted)
       setText('')
       setPhotos([])
+      setLater(false)
+      setAt('')
+      loadPlanned()
     } catch (e) {
       hapticNotify('error')
-      setResult(e instanceof ApiError && e.code === 'upload_failed' ? t.owner.bcUploadFail : t.owner.bcError)
+      setResult(e instanceof ApiError && e.code === 'upload_failed' ? t.owner.bcUploadFail
+        : e instanceof ApiError && e.code === 'bad_send_at' ? t.owner.bcBadTime : t.owner.bcError)
     } finally {
       setBusy(false)
       setConfirm(false)
@@ -872,6 +887,18 @@ function BroadcastBox({ dmCount, chatCount, t }: { dmCount: number; chatCount: n
           </button>
         ))}
       </div>
+      <div className="owner-bc-when">
+        <button className={`btn-mini ${!later ? 'owner-bc-target-on' : ''}`} onClick={() => { setLater(false); setConfirm(false) }}>{t.owner.bcWhenNow}</button>
+        <button className={`btn-mini ${later ? 'owner-bc-target-on' : ''}`} onClick={() => { haptic('light'); setLater(true); setConfirm(false) }}>
+          <Icon name="clock" size={13} /> {t.owner.bcWhenLater}
+        </button>
+      </div>
+      {later && (
+        <>
+          <p className="muted small owner-bc-recipients">{t.owner.bcWhenLabel}</p>
+          <input className="owner-bc-at" type="datetime-local" value={at} onChange={e => { setAt(e.target.value); setConfirm(false) }} />
+        </>
+      )}
       <p className="muted small owner-bc-recipients">{t.owner.bcRecipients} {recipients}</p>
       <button
         className="btn btn-nudge"
@@ -879,10 +906,29 @@ function BroadcastBox({ dmCount, chatCount, t }: { dmCount: number; chatCount: n
         onClick={send}
         onBlur={() => setConfirm(false)}
       >
-        <Icon name={confirm ? 'alert' : 'send'} size={16} />
-        {busy ? t.owner.bcSending : confirm ? t.owner.bcConfirm : t.owner.bcSend}
+        <Icon name={confirm ? 'alert' : later ? 'clock' : 'send'} size={16} />
+        {busy ? t.owner.bcSending : confirm ? t.owner.bcConfirm : later ? t.owner.bcScheduleBtn : t.owner.bcSend}
       </button>
       {result && <p className="muted small owner-bc-result">{result}</p>}
+      {planned.length > 0 && (
+        <>
+          <p className="muted small owner-bc-recipients" style={{ marginTop: 12 }}><b>{t.owner.bcPlanned}</b></p>
+          <ul className="owner-bc-plan">
+            {planned.map(b => (
+              <li key={b.id}>
+                <b>{new Date(b.sendAtUtc).toLocaleString(t.dateLocale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                  {' · '}{[b.toDm ? t.owner.bcTargetDm : null, b.toChats ? t.owner.bcTargetChats : null].filter(Boolean).join(' + ')}
+                  {b.photos > 0 && <> · {t.owner.bcPhotosN.replace('{n}', String(b.photos))}</>}</b>
+                {b.status === 'pending'
+                  ? <button className="btn-mini" onClick={() => { haptic('light'); api.ownerCancelScheduled(b.id).then(loadPlanned).catch(() => hapticNotify('error')) }}>{t.owner.bcCancel}</button>
+                  : <span className="muted small">{b.status === 'sending' ? t.owner.bcStatusSending
+                      : t.owner.bcStatusSent.replace('{dm}', String(b.sentDm)).replace('{chats}', String(b.sentChats))}</span>}
+                <p>{b.text || '—'}</p>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </div>
   )
 }

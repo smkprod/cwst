@@ -1064,6 +1064,28 @@ export type ReminderTone = 'calm' | 'push' | 'hard'
 
 export type BroadcastTarget = 'dm' | 'chats' | 'both'
 
+/** Отложенная рассылка владельца. */
+export interface ScheduledBroadcast {
+  id: number
+  text: string
+  toDm: boolean
+  toChats: boolean
+  photos: number
+  sendAtUtc: string
+  status: 'pending' | 'sending' | 'sent'
+  sentDm: number
+  sentChats: number
+  failedDm: number
+  failedChats: number
+}
+
+/** Сохранённый аккаунт (основной или твинк). */
+export interface PlayerAccount {
+  tag: string
+  name: string
+  active: boolean
+}
+
 export interface BroadcastResult {
   sentDm: number
   sentChats: number

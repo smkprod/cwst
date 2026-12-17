@@ -6,7 +6,8 @@ namespace ClanWarTracker.Application.UseCases;
 
 public class LinkPlayerUseCase(
     IClashRoyaleApi crApi, IClanRepository clans, IPlayerRepository players, INotificationSender notifier,
-    IAcquisitionRepository acquisitions, PlusAccess plus, IEntitlementRepository entitlements)
+    IAcquisitionRepository acquisitions, PlusAccess plus, IEntitlementRepository entitlements,
+    IPlayerAccountRepository accounts)
 {
     /// <summary>Награда пригласившему за друга, который привязал аккаунт.</summary>
     public const int ReferralDays = 3;
@@ -38,6 +39,9 @@ public class LinkPlayerUseCase(
         }
 
         var existing = await players.GetByTelegramIdAsync(telegramUserId, ct);
+        // Оба аккаунта - в сохранённые: перепривязка не теряет прошлый, его можно вернуть в настройках
+        if (existing is not null) await accounts.UpsertAsync(telegramUserId, existing.PlayerTag, existing.Name, ct);
+        await accounts.UpsertAsync(telegramUserId, playerTag, name, ct);
         if (existing is not null)
         {
             existing.PlayerTag = playerTag;

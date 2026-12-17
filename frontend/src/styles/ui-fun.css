@@ -95,3 +95,30 @@
 .cch-top b { color: #6ee7b7; }
 .cch-foot { margin: 10px 0 0; }
 .cch-cancel { margin-top: 8px; padding: 0; border: 0; background: none; color: #ff8a8a; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+
+/* Твинки в настройках */
+.acc-box { padding: 12px 0 4px; border-top: 1px solid rgba(255, 255, 255, 0.06); margin-top: 8px; }
+.acc-title { display: flex; align-items: center; gap: 8px; font-weight: 800; }
+.acc-lead { margin: 4px 0 10px; }
+.acc-list { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
+.acc-list li { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08); }
+.acc-on { border-color: rgba(16, 185, 129, 0.5) !important; background: rgba(16, 185, 129, 0.1) !important; }
+.acc-name { flex: 1; min-width: 0; display: grid; }
+.acc-name b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.acc-name small { font-size: 12px; color: var(--text-muted, #9aa3c7); }
+.acc-badge { font-size: 11px; font-weight: 800; text-transform: uppercase; color: #6ee7b7; }
+.acc-x { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.06); color: inherit; cursor: pointer; }
+.acc-add { display: flex; gap: 8px; }
+.acc-add .fun-input { flex: 1; padding: 9px 12px; font-size: 14px; }
+
+/* Отложенная рассылка */
+.owner-bc-when { display: flex; gap: 6px; margin-top: 10px; }
+.owner-bc-at { margin-top: 8px; width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05); color: inherit; font: inherit; color-scheme: dark; }
+.owner-bc-plan { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }
+.owner-bc-plan li { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.04); font-size: 13px; }
+.owner-bc-plan li p { grid-column: 1 / -1; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-muted, #9aa3c7); }
+.owner-bc-plan b { font-size: 13px; }
+/* Выбранная кнопка «кому/когда» в рассылке: общий .btn-mini ниже по файлу перебивал подсветку */
+.btn-mini.owner-bc-target-on { background: var(--accent); color: #fff; border-color: var(--accent); }

@@ -183,7 +183,8 @@ public class OwnerController(
     /// <summary>1 — сбор из панели уже идёт. Второй параллельный удвоил бы запросы к API игры.</summary>
     private static int _harvestRunning;
 
-    public record BroadcastRequest(string Text, string Target);
+    /// <param name="SendAt">Время отправки (ISO, UTC); пусто - сразу.</param>
+    public record BroadcastRequest(string Text, string Target, string? SendAt = null);
     public record AddModeratorRequest(string Username, string? Note, string[]? Permissions);
     public record GrantSponsorRequest(string PlayerTag, int Days);
     /// <param name="Hidden">Какие вкладки спрятать из нижнего меню (см. AppTabs.Optional).</param>
@@ -275,6 +276,12 @@ public class OwnerController(
         var toChats = target is "chats" or "both";
         if (!toDm && !toChats) return BadRequest(new { error = "bad_target", message = "target: dm | chats | both" });
 
+        if (ParseSendAt(req.SendAt) is { } at)
+        {
+            var planned = await Scheduled.ScheduleAsync(text, toDm, toChats, null, at, (long)HttpContext.Items["TelegramUserId"]!, ct);
+            return planned is null ? BadRequest(new { error = "bad_send_at" }) : Ok(new { scheduled = planned });
+        }
+
         StartBroadcast(text, toDm, toChats, null);
         return Accepted(new { started = true });
     }
@@ -288,7 +295,8 @@ public class OwnerController(
     [RequestSizeLimit(110_000_000)]
     [RequestFormLimits(MultipartBodyLengthLimit = 110_000_000)]
     public async Task<IActionResult> BroadcastMedia(
-        [FromForm] string? text, [FromForm] string? target, [FromForm] List<IFormFile>? photos, CancellationToken ct)
+        [FromForm] string? text, [FromForm] string? target, [FromForm] List<IFormFile>? photos, CancellationToken ct,
+        [FromForm] string? sendAt = null)
     {
         if (await DenyAsync(ServicePermission.Broadcast, ct) is { } deny) return deny;
 
@@ -332,8 +340,38 @@ public class OwnerController(
             foreach (var s in streams) await s.DisposeAsync();
         }
 
+        if (ParseSendAt(sendAt) is { } at)
+        {
+            var planned = await Scheduled.ScheduleAsync(body, toDm, toChats, ids, at, ownerId, ct);
+            return planned is null ? BadRequest(new { error = "bad_send_at" }) : Ok(new { scheduled = planned, photos = ids.Count });
+        }
+
         StartBroadcast(body, toDm, toChats, ids);
         return Accepted(new { started = true, photos = ids.Count });
+    }
+
+    private ScheduledBroadcastUseCase Scheduled => HttpContext.RequestServices.GetRequiredService<ScheduledBroadcastUseCase>();
+
+    /// <summary>Время отправки из запроса; null - отправить сразу (пусто или уже прошло).</summary>
+    private static DateTime? ParseSendAt(string? s) =>
+        DateTime.TryParse(s, System.Globalization.CultureInfo.InvariantCulture,
+            System.Globalization.DateTimeStyles.AdjustToUniversal | System.Globalization.DateTimeStyles.AssumeUniversal, out var at)
+        && at > DateTime.UtcNow.AddSeconds(30) ? at : null;
+
+    /// <summary>GET /api/owner/broadcast/scheduled — запланированные и недавно отправленные рассылки.</summary>
+    [HttpGet("broadcast/scheduled")]
+    public async Task<IActionResult> GetScheduled(CancellationToken ct)
+    {
+        if (await DenyAsync(ServicePermission.Broadcast, ct) is { } deny) return deny;
+        return Ok(await Scheduled.ListAsync(ct));
+    }
+
+    /// <summary>POST /api/owner/broadcast/scheduled/{id}/cancel — отменить, пока не ушла.</summary>
+    [HttpPost("broadcast/scheduled/{id:int}/cancel")]
+    public async Task<IActionResult> CancelScheduled(int id, CancellationToken ct)
+    {
+        if (await DenyAsync(ServicePermission.Broadcast, ct) is { } deny) return deny;
+        return await Scheduled.CancelAsync(id, ct) ? Ok(new { cancelled = true }) : NotFound(new { error = "not_pending" });
     }
 
     /// <summary>

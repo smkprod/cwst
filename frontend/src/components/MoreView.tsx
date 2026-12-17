@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { AccountsCard } from './AccountsCard'
 import { TipsLibrary } from './TipSheet'
 import { TrainerView } from './Trainer'
 import { haptic } from '../lib/telegram'
@@ -163,6 +164,8 @@ export function MoreView({ canManage, isLeader, onOpenNotifications, initialSect
           <span className="more-setting-label mx-more-label"><IconTile name="language" tone="blue" size={30} /> {t.more.language}</span>
           <LangSwitcher />
         </div>
+
+        <AccountsCard />
 
         {canManage && (
           <MoreRow icon="bell" tone="orange" title={t.more.notifications} hint={t.more.notificationsHint} onClick={() => { haptic('light'); onOpenNotifications() }} />
