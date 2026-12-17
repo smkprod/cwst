@@ -801,3 +801,29 @@ public interface IClanChallengeRepository
 
     Task SaveChangesAsync(CancellationToken ct = default);
 }
+
+/// <summary>Сохранённые аккаунты человека (основной и твинки).</summary>
+public interface IPlayerAccountRepository
+{
+    Task<List<PlayerAccount>> GetAsync(long telegramUserId, CancellationToken ct = default);
+
+    /// <summary>Добавить или обновить имя. false - такой уже был.</summary>
+    Task<bool> UpsertAsync(long telegramUserId, string playerTag, string name, CancellationToken ct = default);
+
+    Task<bool> RemoveAsync(long telegramUserId, string playerTag, CancellationToken ct = default);
+}
+
+/// <summary>Запланированные рассылки владельца.</summary>
+public interface IScheduledBroadcastRepository
+{
+    Task AddAsync(ScheduledBroadcast b, CancellationToken ct = default);
+    Task<ScheduledBroadcast?> GetAsync(int id, CancellationToken ct = default);
+
+    /// <summary>Последние рассылки: ждущие и недавно отправленные.</summary>
+    Task<List<ScheduledBroadcast>> RecentAsync(int take, CancellationToken ct = default);
+
+    /// <summary>Созревшие к отправке; отслеживаются.</summary>
+    Task<List<ScheduledBroadcast>> DueAsync(DateTime nowUtc, CancellationToken ct = default);
+
+    Task SaveChangesAsync(CancellationToken ct = default);
+}

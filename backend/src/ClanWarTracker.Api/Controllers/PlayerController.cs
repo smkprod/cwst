@@ -195,6 +195,48 @@ public class PlayerController(
 
     public record LinkRequest(string Tag);
     public record AvatarRequest(string? Key);
+    public record AccountRequest(string Tag);
+
+    /// <summary>GET /api/players/me/accounts — сохранённые аккаунты (основной и твинки), активный первым.</summary>
+    [HttpGet("me/accounts")]
+    public async Task<IActionResult> GetAccounts(CancellationToken ct) =>
+        Ok(await HttpContext.RequestServices.GetRequiredService<PlayerAccountsUseCase>()
+            .ListAsync((long)HttpContext.Items["TelegramUserId"]!, ct));
+
+    /// <summary>POST /api/players/me/accounts — сохранить твинк по тегу.</summary>
+    [HttpPost("me/accounts")]
+    public async Task<IActionResult> AddAccount([FromBody] AccountRequest req, CancellationToken ct)
+    {
+        var (outcome, list) = await HttpContext.RequestServices.GetRequiredService<PlayerAccountsUseCase>()
+            .AddAsync((long)HttpContext.Items["TelegramUserId"]!, req.Tag ?? "", ct);
+        return AccountsResult(outcome, list);
+    }
+
+    /// <summary>POST /api/players/me/accounts/switch — переключиться на сохранённый аккаунт.</summary>
+    [HttpPost("me/accounts/switch")]
+    public async Task<IActionResult> SwitchAccount([FromBody] AccountRequest req, CancellationToken ct)
+    {
+        var (outcome, list) = await HttpContext.RequestServices.GetRequiredService<PlayerAccountsUseCase>()
+            .SwitchAsync((long)HttpContext.Items["TelegramUserId"]!, req.Tag ?? "", ct);
+        return AccountsResult(outcome, list);
+    }
+
+    /// <summary>POST /api/players/me/accounts/remove — убрать твинк из списка (активный убрать нельзя).</summary>
+    [HttpPost("me/accounts/remove")]
+    public async Task<IActionResult> RemoveAccount([FromBody] AccountRequest req, CancellationToken ct)
+    {
+        var (outcome, list) = await HttpContext.RequestServices.GetRequiredService<PlayerAccountsUseCase>()
+            .RemoveAsync((long)HttpContext.Items["TelegramUserId"]!, req.Tag ?? "", ct);
+        return AccountsResult(outcome, list);
+    }
+
+    private IActionResult AccountsResult(PlayerAccountsUseCase.Outcome outcome, object list) => outcome switch
+    {
+        PlayerAccountsUseCase.Outcome.Ok => Ok(list),
+        PlayerAccountsUseCase.Outcome.Limit => Conflict(new { error = "accounts_limit" }),
+        PlayerAccountsUseCase.Outcome.Active => Conflict(new { error = "account_active" }),
+        _ => NotFound(new { error = "player_not_found" }),
+    };
 
     /// <summary>POST /api/players/me/avatar — выбрать аватар из набора; { key: null } - убрать.</summary>
     [HttpPost("me/avatar")]
