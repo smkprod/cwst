@@ -1,5 +1,5 @@
 import { initData } from './telegram'
-import type { Dashboard, OwnerFunnel, FeedbackMine, OwnerFeedback, LinkCandidates, OwnerEngagement, AppConfig, MenuTab, BackgroundKey, ClanDesignKey, ClanPage, PlayerPage, HallOfFame, OwnerSponsor, Moderator, ServiceIdentity, ServicePermission, BroadcastTarget, TopStatus, SponsorSales, CampaignFunnel, ClanDiscipline, ClanHistory, ClanOverview, ClanRanking, ClanStatus, ClanWarLog, DeckSuggestions, GameTournament, GlobalTop, LinkedPlayer, MyStats, NotificationSettings, NudgeResult, OwnerClan, OwnerClanDetail, OwnerStats, PlayerHistory, PlayerProfile, PlayerTournamentHistory, RaceScout, ScoutPlus, ScoutPlayerPlay, ClanHq, AiText, TrainerPlan, DailyQuests, WarPrepSummary, WarPrepMember, TournamentMode, RecruitmentCandidates, RecruitmentStatus, Achievements, WhatsNew, RespectStatus, SeasonArchive, SeasonBreakdown, SeasonStats, TopMeta, MetaDecks, BattleAnalysis, PlayerSheet, PlusStatus, OwnerPlus, JarOrder, OwnerJar, ClanProspect, Wrapped, TiltProfile, Challenge, OwnerChallenge, OwnerFoundPlayer, TrackerState, MatchHistory, MatchReport, TopPlayerRow, TopPlayerDetail, DuelLeague, Tournament, TournamentSummary, WarJournal, Studio, StudioChallengeRequest, CreatorChallengeCard, ChannelState, ChannelToggle, BuilderCard, BuilderDecks, BuilderWar, BuilderQuery, DeckLab, AdventStatus, AdventOpenResult, ClanFun, WheelResult, ClanChallengeStatus, ScheduledBroadcast, PlayerAccount } from '../types'
+import type { Dashboard, OwnerFunnel, FeedbackMine, OwnerFeedback, LinkCandidates, OwnerEngagement, AppConfig, MenuTab, BackgroundKey, ClanDesignKey, ClanPage, PlayerPage, HallOfFame, OwnerSponsor, Moderator, ServiceIdentity, ServicePermission, BroadcastTarget, TopStatus, SponsorSales, CampaignFunnel, ClanDiscipline, ClanHistory, ClanOverview, ClanRanking, ClanStatus, ClanWarLog, DeckSuggestions, GameTournament, GlobalTop, LinkedPlayer, MyStats, NotificationSettings, NudgeResult, OwnerClan, OwnerClanDetail, OwnerStats, PlayerHistory, PlayerProfile, PlayerTournamentHistory, RaceScout, ScoutPlus, ScoutPlayerPlay, ClanHq, AiText, DailyQuests, WarPrepSummary, WarPrepMember, TournamentMode, RecruitmentCandidates, RecruitmentStatus, Achievements, WhatsNew, RespectStatus, SeasonArchive, SeasonBreakdown, SeasonStats, TopMeta, MetaDecks, BattleAnalysis, PlayerSheet, PlusStatus, OwnerPlus, JarOrder, OwnerJar, ClanProspect, Wrapped, TiltProfile, Challenge, OwnerChallenge, OwnerFoundPlayer, TrackerState, MatchHistory, MatchReport, TopPlayerRow, TopPlayerDetail, DuelLeague, Tournament, TournamentSummary, WarJournal, Studio, StudioChallengeRequest, CreatorChallengeCard, ChannelState, ChannelToggle, BuilderCard, BuilderDecks, BuilderWar, BuilderQuery, DeckLab, AdventStatus, AdventOpenResult, ClanFun, WheelResult, ClanChallengeStatus, ScheduledBroadcast, PlayerAccount, PlayerLadder } from '../types'
 
 // Адрес API вынесен в отдельный модуль: им же пользуются виджеты OBS, которым
 // нельзя тянуть сюда Telegram (см. apiBase.ts).
@@ -320,6 +320,7 @@ export const api = {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key }),
     }),
   getClanFun: () => request<ClanFun>('/api/clans/my/fun'),
+  getPlayerLadder: (tag: string) => request<PlayerLadder>(`/api/players/${encodeURIComponent(tag.replace('#', ''))}/ladder`),
   getClanChallenge: () => request<ClanChallengeStatus | null>('/api/clans/my/challenge'),
   startClanChallenge: (type: string, hours: number, goal: number, prize: string) =>
     request<ClanChallengeStatus>('/api/clans/my/challenge', {
@@ -405,7 +406,6 @@ export const api = {
   getHqBrief: (lang: string) => request<AiText | null>(`/api/clans/my/hq/brief?lang=${lang}`, undefined, 60_000),
   getHqTalk: (tag: string, lang: string) =>
     request<AiText | null>(`/api/clans/my/hq/talk?tag=${encodeURIComponent(tag)}&lang=${lang}`, undefined, 60_000),
-  getTrainerPlan: (lang: string) => request<TrainerPlan>(`/api/plus/trainer-plan?lang=${lang}`, undefined, 60_000),
   getQuests: () => request<DailyQuests>('/api/quests', undefined, 30_000),
   getWarPrep: (fresh = false) => request<WarPrepSummary | null>(`/api/clans/my/warprep${fresh ? '?fresh=1' : ''}`, undefined, 60_000),
   getWarPrepMember: (tag: string) => request<WarPrepMember>(`/api/clans/my/warprep/member?tag=${encodeURIComponent(tag)}`, undefined, 60_000),

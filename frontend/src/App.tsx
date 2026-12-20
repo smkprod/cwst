@@ -38,23 +38,24 @@ import { ConnectChatCard, InviteMomentCard, InviteUnlinkedCard } from './compone
 import { ChannelCard } from './components/ChannelCard'
 import { useShowcase } from './lib/showcase'
 import { FeedbackCard } from './components/FeedbackCard'
-import { OPEN_TRAINER } from './lib/trainer'
 import type { MoreLink, MoreSection } from './components/MoreView'
 import { MenuChangedNotice } from './components/MenuChangedNotice'
 import { UpdateNotice } from './components/UpdateNotice'
 import { ScoutCard } from './components/ScoutCard'
 import { ClanHqView } from './components/ClanHqView'
 import { ModeHeader, TabBar, usePlusState, type BarTab } from './components/AppChrome'
-import { DecksHub, PlayHub, TrainerHub, type DecksSection, type PlaySection } from './components/PlayerHub'
+import { DecksHub, PlayHub, type DecksSection, type PlaySection } from './components/PlayerHub'
 import { loadMode, saveMode, type AppMode } from './lib/mode'
 import { OPEN_DECKS, useQuestsSeen } from './lib/quests'
 import { QuestsCard } from './components/QuestsCard'
 import { MyWarDecksCard } from './components/WarPrep'
 import { AdventBanner } from './components/Advent'
-import { AvatarCard, ClanFunCard } from './components/ClanFun'
+import { ClanFunCard } from './components/ClanFun'
+import { ProfileHero } from './components/ProfileHero'
+import { PlayerLooksCard } from './components/PlayerLooksCard'
 import { ClanChallengeCard } from './components/ClanChallenge'
 import { Showcase } from './components/Showcase'
-import { RETIRED_DUELS, RETIRED_TRAINER, hiddenTabs, moreInBar, withShop } from './lib/menu'
+import { RETIRED_DUELS, hiddenTabs, moreInBar, withShop } from './lib/menu'
 import { WorldTopEntry } from './components/WorldTopEntry'
 import { weekKing } from './lib/king'
 import { canUseOwnerPanel, canUseStudio } from './lib/serviceAccess'
@@ -79,11 +80,11 @@ const TRANSIENT_TOLERANCE = 3
  * со стороны и живёт в упрощённом наборе: война, его статистика, турнир, поиск.
  */
 type Tab = 'war' | 'hq' | 'roster' | 'rating'
-  | 'profile' | 'decks' | 'trainer' | 'play'
+  | 'profile' | 'decks' | 'play'
   | 'tournament' | 'search' | 'more' | 'owner' | 'creatorChallenge' | 'shop'
 
 const CLAN_TABS: Tab[] = ['war', 'hq', 'roster', 'rating']
-const PLAYER_TABS: Tab[] = ['profile', 'decks', 'trainer', 'play']
+const PLAYER_TABS: Tab[] = ['profile', 'decks', 'play']
 
 
 /**
@@ -134,7 +135,7 @@ function ClanSectionTabs({ value, onChange, t }: {
  */
 const START_PLAYER_TAB: Tab | null = startParam === 'review' || startToMatches || startParam === 'quests' ? 'profile'
   : startParam === 'meta' || startParam === 'builder' ? 'decks'
-  : startParam === 'trainer' ? (RETIRED_TRAINER ? 'profile' : 'trainer')
+  : startParam === 'trainer' ? 'profile'
   : startParam === 'challenge' || startParam === 'duel' ? 'play'
   : null
 const START_DECKS: DecksSection | undefined = startParam === 'meta' ? 'meta' : startParam === 'builder' ? 'pick' : undefined
@@ -209,11 +210,6 @@ export default function App() {
     return () => window.removeEventListener(OPEN_CHALLENGE, go)
   }, [goPlayer])
   // Вывод профиля «потренируй это» - в тренажёр режима игрока
-  useEffect(() => {
-    const go = () => goPlayer('trainer')
-    window.addEventListener(OPEN_TRAINER, go)
-    return () => window.removeEventListener(OPEN_TRAINER, go)
-  }, [goPlayer])
   // Задание дня «подбери колоду» - в подбор колод режима игрока
   useEffect(() => {
     const go = () => goPlayer('decks')
@@ -408,7 +404,7 @@ export default function App() {
       return canUseOwnerPanel(me) && !startChallengeCode
         ? <OwnerPanel me={me} />
         : <ClanlessView reason={state.reason}
-            initialTab={startChallengeCode ? 'creatorChallenge' : START_PLAYER_TAB === 'decks' || START_PLAYER_TAB === 'trainer' || START_PLAYER_TAB === 'play' ? START_PLAYER_TAB : 'me'}
+            initialTab={startChallengeCode ? 'creatorChallenge' : START_PLAYER_TAB === 'decks' || START_PLAYER_TAB === 'play' ? START_PLAYER_TAB : 'me'}
             decksInitial={START_DECKS} playInitial={START_PLAY}
             challengeCode={startChallengeCode}
             battlesView={START_BATTLES_VIEW} openMatchId={startMatchId}
@@ -461,7 +457,6 @@ export default function App() {
       const playerBody: BarTab<Tab>[] = [
         { id: 'profile', icon: 'user', label: t.tabs.profile, badge: questsSeen ? undefined : 'dot' },
         { id: 'decks', icon: 'cards', label: t.tabs.decks },
-        { id: 'trainer', icon: 'target', label: t.tabs.trainer, badge: plus && !hasPlus ? 'plus' : undefined },
         { id: 'play', icon: 'ticket', label: RETIRED_DUELS ? t.tabs.challenge : t.tabs.play },
       ]
       const more: BarTab<Tab> = { id: 'more', icon: 'gear', label: t.tabs.more }
@@ -558,17 +553,18 @@ export default function App() {
             )}
             {tab === 'profile' && (
               <div className="fade-in">
-                {/* Задания дня - первыми: повод зайти сегодня, а не когда-нибудь */}
+                {/* Профиль - первым: ник, кубки, арена, Путь легенд, награды */}
+                {!data.viewingAsAdmin && <ProfileHero />}
                 {!data.viewingAsAdmin && <AdventBanner />}
                 {!data.viewingAsAdmin && <WrappedEntry />}
                 {!data.viewingAsAdmin && <QuestsCard />}
-                {!data.viewingAsAdmin && <AvatarCard />}
                 {/* Личное, что раньше стояло среди клановых карточек войны */}
                 <WhatsNewCard />
                 {iFinishedToday && !data.viewingAsAdmin && <InviteMomentCard />}
                 {!data.viewingAsAdmin && <FeedbackCard />}
-                <MyStatsView defaultSection={startParam === 'review' || startToMatches ? 'battles' : 'clan'}
+                <MyStatsView defaultSection="battles"
                   battlesView={START_BATTLES_VIEW} openMatchId={startMatchId} />
+                {!data.viewingAsAdmin && <PlayerLooksCard />}
                 {/* Мягкая реклама - под своей статистикой, а не над ней: сначала то, ради чего пришёл */}
                 <div style={{ height: 10 }} />
                 <ChannelCard dismissKey="me" />
@@ -576,7 +572,6 @@ export default function App() {
               </div>
             )}
             {tab === 'decks' && <DecksHub initial={decksInitial} />}
-            {tab === 'trainer' && <TrainerHub />}
             {tab === 'play' && <PlayHub key={playKey} initial={playInitial} />}
             {tab === 'more' && (
               <MoreView

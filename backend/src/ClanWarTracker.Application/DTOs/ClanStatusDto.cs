@@ -161,7 +161,19 @@ public record PlayerProfileDto(
     int Losses,
     int MaxCardLevel,               // текущий потолок уровня карт в игре
     PlayerAnalysisDto? Analysis,    // разбор для набора в клан; null — Free или нет колоды
-    string RoyaleApiUrl);
+    string RoyaleApiUrl,
+    string? Role = null,
+    int TotalDonations = 0,
+    int ChallengeMaxWins = 0,
+    PathOfLegendDto? LastPathOfLegend = null,
+    List<BadgeDto>? Badges = null,
+    List<GameAchievementDto>? Achievements = null);
+
+/// <summary>Достижение из игры.</summary>
+public record GameAchievementDto(string Name, int Stars, int Value, int Target, string? Info);
+
+/// <summary>Значок профиля из игры.</summary>
+public record BadgeDto(string Name, int Level, int MaxLevel, int Progress, int Target, string? IconUrl);
 
 /// <summary>Уровень уже переведён в игровую шкалу (см. CrDeckCard).</summary>
 public record PlayerCardDto(

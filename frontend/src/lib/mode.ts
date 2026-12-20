@@ -8,7 +8,6 @@
 export type AppMode = 'clan' | 'player'
 
 const MODE_KEY = 'cwst_mode'
-const TRAINER_DAY_KEY = 'cwst_trainer_seen_day'
 
 export function loadMode(): AppMode | null {
   try {
@@ -19,15 +18,4 @@ export function loadMode(): AppMode | null {
 
 export function saveMode(mode: AppMode) {
   try { localStorage.setItem(MODE_KEY, mode) } catch { /* без памяти - откроется режим по умолчанию */ }
-}
-
-const today = () => new Date().toISOString().slice(0, 10)
-
-/** Тренажёр открывали сегодня - точка «загляни в режим игрока» больше не нужна. */
-export function markTrainerSeen() {
-  try { localStorage.setItem(TRAINER_DAY_KEY, today()) } catch { /* точка просто останется */ }
-}
-
-export function trainerSeenToday(): boolean {
-  try { return localStorage.getItem(TRAINER_DAY_KEY) === today() } catch { return true }
 }

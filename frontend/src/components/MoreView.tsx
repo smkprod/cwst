@@ -1,7 +1,6 @@
 import { useState } from 'react'
+import { TiltCard } from './TiltCard'
 import { AccountsCard } from './AccountsCard'
-import { TipsLibrary } from './TipSheet'
-import { TrainerView } from './Trainer'
 import { haptic } from '../lib/telegram'
 import { useT } from '../lib/i18n'
 import { LangSwitcher } from './LangSwitcher'
@@ -24,7 +23,7 @@ import type { AppConfig } from '../types'
 import { Icon, type IconName } from './ui/Icon'
 import { IconTile, SectionHead, type Tone } from './ui/Section'
 
-export type MoreSection = 'recruit' | 'about' | 'worldTop' | 'challenge' | 'duel' | 'tournament' | 'hall' | 'search' | 'studio' | 'builder' | 'tips' | 'trainer'
+export type MoreSection = 'recruit' | 'about' | 'worldTop' | 'challenge' | 'duel' | 'tournament' | 'hall' | 'search' | 'studio' | 'builder' | 'tilt'
 type Section = MoreSection
 
 interface Props {
@@ -87,8 +86,7 @@ export function MoreView({ canManage, isLeader, onOpenNotifications, initialSect
         {section === 'search' && <PlayerSearchView />}
         {section === 'studio' && showStudio && <StudioView />}
         {section === 'builder' && <DeckBuilderView />}
-        {section === 'tips' && <TipsLibrary />}
-        {section === 'trainer' && <TrainerView />}
+        {section === 'tilt' && <TiltCard />}
       </div>
     )
   }
@@ -107,13 +105,7 @@ export function MoreView({ canManage, isLeader, onOpenNotifications, initialSect
           <MoreRow key={l.id} icon={l.icon} tone={l.tone} title={l.title} hint={l.hint} onClick={() => { haptic('light'); onOpenLink(l.id) }} />
         ))}
 
-        {shown('trainer') && (
-          <MoreRow icon="swords" tone="red" title={t.trainer.moreTitle} hint={t.trainer.moreHint} onClick={() => open('trainer')} />
-        )}
 
-        {shown('tips') && (
-          <MoreRow icon="target" tone="orange" title={t.dash.tipsTitle} hint={t.dash.tipsLead} onClick={() => open('tips')} />
-        )}
 
         {shown('builder') && (
           <MoreRow icon="cards" tone="violet" title={t.builder.title} hint={t.builder.hint} onClick={() => open('builder')} />
@@ -136,6 +128,7 @@ export function MoreView({ canManage, isLeader, onOpenNotifications, initialSect
         )}
 
         <MoreRow icon="search" tone="blue" title={t.more.search} hint={t.more.searchHint} onClick={() => open('search')} />
+        <MoreRow icon="snowflake" tone="blue" title={t.tilt.title} hint={t.tilt.promise} onClick={() => open('tilt')} />
 
         {shown('worldTop') && (
           <MoreRow icon="globe" tone="blue" title={t.more.worldTop} hint={t.more.worldTopHint} onClick={() => open('worldTop')} />
