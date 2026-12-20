@@ -10,6 +10,7 @@ import { afterPromo, afterSplash, OPEN_CHALLENGE } from './lib/promo'
 import { usePlusSheet } from './lib/plusSheet'
 import { useT, type Translations } from './lib/i18n'
 import type { AppConfig, ClanStatus, MenuTab, ServiceIdentity } from './types'
+import { NotFinishedCard, WarHero, WarTabs, type WarSection } from './components/WarPage'
 import { WarHeader } from './components/WarHeader'
 import { ForecastCard } from './components/ForecastCard'
 import { InsightsCard } from './components/InsightsCard'
@@ -20,7 +21,6 @@ import { WhatsNewCard } from './components/WhatsNewCard'
 import { PlayerList } from './components/PlayerList'
 import { Leaderboard } from './components/Leaderboard'
 import { MyStatsView } from './components/MyStatsView'
-import { NudgeButton } from './components/NudgeButton'
 import { NotificationSettingsView } from './components/NotificationSettingsView'
 import { ClanWorldRankCard } from './components/ClanWorldRankCard'
 import { WarJournalCard } from './components/WarJournalCard'
@@ -31,7 +31,6 @@ import { ClanlessView, type SoloReason } from './components/ClanlessView'
 import { GuestEntry } from './components/GuestEntry'
 import { GuestMyStats } from './components/GuestMyStats'
 import { LeaderCtaCard } from './components/LeaderCtaCard'
-import { MyActionBanner } from './components/MyActionBanner'
 import { SplashScreen } from './components/SplashScreen'
 import { MoreView } from './components/MoreView'
 import { ConnectChatCard, InviteMomentCard, InviteUnlinkedCard } from './components/EngageCards'
@@ -194,6 +193,8 @@ export default function App() {
     return () => window.clearTimeout(id)
   }, [state.kind])
   const [tab, setTab] = useState<Tab>(START_TAB)
+  // Раздел страницы войны: по ссылке «Колоды на КВ» - сразу «Сегодня»
+  const [warSection, setWarSection] = useState<WarSection>('today')
   const [mode, setMode] = useState<AppMode>(START_MODE)
   // Где был в каждом режиме: переключатель возвращает туда же, а не на первую вкладку
   const lastTab = useRef<Record<AppMode, Tab>>({ clan: 'war', player: 'profile' })
@@ -504,36 +505,43 @@ export default function App() {
               <div className="fade-in">
                 <MenuChangedNotice />
                 <UpdateNotice />
-                <WarHeader status={data} canManage={canManage} onOpenSettings={() => { haptic('light'); setSettingsOpen(true) }} />
+                <WarHero status={data} canManage={canManage} onOpenSettings={() => { haptic('light'); setSettingsOpen(true) }} />
                 {/* Бот не в чате клана - главный канал не работает: лидеру кнопка «добавить», остальным «попросить» */}
                 {data.hasChat === false && !data.viewingAsAdmin && (
                   <ConnectChatCard clanTag={data.clanTag} isLeader={Boolean(data.isClanLeader)} />
                 )}
-                {/* Личный призыв — первым делом: «ты не доиграл» цепляет сильнее общих цифр.
-                    Остальное личное (что нового, опрос, «позови друга») живёт во вкладке «Я»:
-                    здесь только клан. */}
-                <MyActionBanner status={data} />
-                {!data.viewingAsAdmin && <AdventBanner />}
-                {/* Перед войной - свои 4 колоды от штаба (Клан Про), по ссылке из бота - всегда */}
-                {!data.viewingAsAdmin && (data.periodType === 'training' || startParam === 'warprep') && <MyWarDecksCard />}
-                <StatsStrip stats={data.stats} />
-                {/* Действие вперёд наблюдения: пока глава читает цифры, лентяи не отыграют.
-                    Кнопка первой, чтобы пнуть можно было не пролистывая экран. */}
-                {canManage && data.periodType !== 'training' && (
-                  <NudgeButton notPlayedCount={notFinished} />
+                <WarTabs value={warSection} onChange={setWarSection} notDone={data.periodType === 'training' ? 0 : notFinished} />
+                {warSection === 'today' && (
+                  <div className="fade-in" key="today">
+                    {/* Кто не доиграл - первым: ради этого бот и нужен; глава тут же пинает */}
+                    <NotFinishedCard status={data} canManage={canManage} />
+                    {/* Перед войной - свои 4 колоды от штаба (Клан Про), по ссылке из бота - всегда */}
+                    {!data.viewingAsAdmin && (data.periodType === 'training' || startParam === 'warprep') && <MyWarDecksCard />}
+                    <ClanChallengeCard canManage={canManage && !data.viewingAsAdmin} />
+                    {!data.viewingAsAdmin && <AdventBanner />}
+                    {canManage && !data.viewingAsAdmin && <ClanFunCard players={data.players} />}
+                  </div>
                 )}
-                <ClanChallengeCard canManage={canManage && !data.viewingAsAdmin} />
-                {canManage && !data.viewingAsAdmin && <ClanFunCard players={data.players} />}
-                <ForecastCard forecast={data.forecast} stats={data.stats} periodType={data.periodType} />
-                <RaceCard race={data.race} periodType={data.periodType} />
-                {/* Разведка стоит вплотную к таблице гонки: таблица говорит, кто впереди
-                    сейчас, разведка — чего эти кланы стоят вообще. Порознь они не работают. */}
-                <ScoutCard />
-                <WarLogCard log={data.warLog} />
-                <WarJournalCard />
-                <InsightsCard insights={data.insights} players={data.players} dayLogs={data.dayLogs ?? []} warLog={data.warLog ?? []} race={data.race ?? []} periodType={data.periodType} periodIndex={data.periodIndex} hoursLeft={data.hoursLeft} />
-                {/* Автонапоминания перенесены в ⚙️ «Уведомления» (шестерёнка в шапке) —
-                    там же вкл/выкл, канал, часы и время окончания КВ. */}
+                {warSection === 'race' && (
+                  <div className="fade-in" key="race">
+                    <RaceCard race={data.race} periodType={data.periodType} />
+                    <ForecastCard forecast={data.forecast} stats={data.stats} periodType={data.periodType} />
+                    {/* Разведка вплотную к гонке: таблица - кто впереди сейчас, разведка - чего кланы стоят вообще */}
+                    <ScoutCard />
+                  </div>
+                )}
+                {warSection === 'insights' && (
+                  <div className="fade-in" key="insights">
+                    <StatsStrip stats={data.stats} />
+                    <InsightsCard insights={data.insights} players={data.players} dayLogs={data.dayLogs ?? []} warLog={data.warLog ?? []} race={data.race ?? []} periodType={data.periodType} periodIndex={data.periodIndex} hoursLeft={data.hoursLeft} />
+                  </div>
+                )}
+                {warSection === 'history' && (
+                  <div className="fade-in" key="history">
+                    <WarLogCard log={data.warLog} />
+                    <WarJournalCard />
+                  </div>
+                )}
               </div>
             )}
             {tab === 'hq' && <ClanHqView />}
