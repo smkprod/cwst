@@ -3,12 +3,10 @@ import { api, ApiError } from '../lib/api'
 import { useT } from '../lib/i18n'
 import { haptic, hapticNotify } from '../lib/telegram'
 import { AWARD_EMOJI, AWARD_KINDS, PlayerAvatar } from '../lib/sponsorMarks'
-import type { ClanFun, LinkedPlayer, PlayerStatus, WheelResult } from '../types'
+import type { ClanFun, PlayerStatus, WheelResult } from '../types'
 import { SectionHead } from './ui/Section'
 import { Icon } from './ui/Icon'
 import { ClanChallengeSheet } from './ClanChallenge'
-
-const AVATARS = ['king', 'barbarian', 'archer', 'pekka', 'skeleton', 'goblin', 'golem', 'ewiz', 'hog', 'babydragon', 'witch', 'minipekka']
 
 /**
  * «Развлечения клана» для главы и соруководителей: колесо удачи и награды игрокам.
@@ -210,41 +208,5 @@ function AwardSheet({ players, onClose }: { players: PlayerStatus[]; onClose: ()
       {error && <p className="fun-error">{error}</p>}
       <button className="fun-go" onClick={give} disabled={busy || !tag}>{busy ? s.sending : s.give}</button>
     </Sheet>
-  )
-}
-
-/** Выбор аватара в профиле: персонаж виден в составе, рейтинге и на картинках бота. */
-export function AvatarCard() {
-  const { t } = useT()
-  const s = t.fun
-  const [me, setMe] = useState<LinkedPlayer | null>(null)
-  const [saving, setSaving] = useState<string | null>(null)
-  useEffect(() => { api.getMe().then(setMe).catch(() => { /* не привязан - выбирать нечего */ }) }, [])
-  if (!me) return null
-
-  const pick = (key: string) => {
-    const next = me.avatarKey === key ? null : key
-    setSaving(key)
-    haptic('light')
-    api.setAvatar(next)
-      .then(r => { setMe({ ...me, avatarKey: r.avatarKey }); hapticNotify('success') })
-      .catch(() => hapticNotify('error'))
-      .finally(() => setSaving(null))
-  }
-
-  return (
-    <section className="card av-card fade-in">
-      <SectionHead icon="user" tone="blue" title={s.avatarTitle} />
-      <p className="muted small fun-lead">{s.avatarLead}</p>
-      <div className="av-grid">
-        {AVATARS.map(k => (
-          <button key={k} className={`av-pick ${me.avatarKey === k ? 'av-pick-on' : ''} ${saving === k ? 'av-pick-saving' : ''}`}
-            onClick={() => pick(k)} aria-pressed={me.avatarKey === k}>
-            <img src={`/av/${k}.webp`} alt="" />
-            {me.avatarKey === k && <span className="av-check"><Icon name="check" size={14} /></span>}
-          </button>
-        ))}
-      </div>
-    </section>
   )
 }

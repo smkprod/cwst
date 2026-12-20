@@ -678,6 +678,18 @@ public class ClashRoyaleApiClient(HttpClient http, IMemoryCache cache) : IClashR
             CurrentWinLoseStreak = data.CurrentWinLoseStreak,
             CurrentPathOfLegend = MapPol(data.CurrentPathOfLegend),
             BestPathOfLegend = MapPol(data.BestPathOfLegend),
+            LastPathOfLegend = MapPol(data.LastPathOfLegend),
+            Role = data.Role,
+            TotalDonations = data.TotalDonations,
+            ChallengeMaxWins = data.ChallengeMaxWins,
+            Badges = (data.Badges ?? [])
+                .Where(b => b is not null && !string.IsNullOrEmpty(b.Name))
+                .Select(b => new CrBadge
+                {
+                    Name = b!.Name, Level = b.Level ?? 0, MaxLevel = b.MaxLevel ?? 0,
+                    Progress = b.Progress ?? 0, Target = b.Target ?? 0, IconUrl = b.IconUrls?.Large,
+                })
+                .ToList(),
             CurrentFavouriteCard = data.CurrentFavouriteCard?.Name,
             MaxCardLevel = maxCardLevel,
             CurrentDeck = (data.CurrentDeck ?? [])
@@ -731,7 +743,22 @@ public class ClashRoyaleApiClient(HttpClient http, IMemoryCache cache) : IClashR
         [property: JsonPropertyName("currentDeck")] List<CardResponse>? CurrentDeck,
         [property: JsonPropertyName("arena")] ArenaRef? Arena,
         [property: JsonPropertyName("clan")] ClanRef? Clan,
-        [property: JsonPropertyName("cards")] List<CardResponse>? Cards);
+        [property: JsonPropertyName("cards")] List<CardResponse>? Cards,
+        [property: JsonPropertyName("lastPathOfLegendSeasonResult")] PathOfLegendResponse? LastPathOfLegend = null,
+        [property: JsonPropertyName("role")] string? Role = null,
+        [property: JsonPropertyName("totalDonations")] int TotalDonations = 0,
+        [property: JsonPropertyName("challengeMaxWins")] int ChallengeMaxWins = 0,
+        [property: JsonPropertyName("badges")] List<BadgeResponse>? Badges = null);
+
+    private record BadgeResponse(
+        [property: JsonPropertyName("name")] string Name,
+        [property: JsonPropertyName("level")] int? Level,
+        [property: JsonPropertyName("maxLevel")] int? MaxLevel,
+        [property: JsonPropertyName("progress")] int? Progress,
+        [property: JsonPropertyName("target")] int? Target,
+        [property: JsonPropertyName("iconUrls")] BadgeIcons? IconUrls);
+
+    private record BadgeIcons([property: JsonPropertyName("large")] string? Large);
 
     private record PathOfLegendResponse(
         [property: JsonPropertyName("trophies")] int Trophies,

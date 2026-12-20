@@ -499,6 +499,35 @@ export interface PlayerProfile {
   maxCardLevel: number          // текущий потолок уровня карт в игре
   analysis: PlayerAnalysis | null  // разбор под набор; null — нет колоды
   royaleApiUrl: string
+  role?: string | null
+  totalDonations?: number
+  challengeMaxWins?: number
+  lastPathOfLegend?: PathOfLegend | null
+  badges?: PlayerBadge[] | null
+}
+
+/** Значок профиля из игры. */
+export interface PlayerBadge {
+  name: string
+  level: number
+  maxLevel: number
+  progress: number
+  target: number
+  iconUrl: string | null
+}
+
+/** Путь легенд: лестница до топ-1000…топ-1 мира. */
+export interface PlayerLadder {
+  league: number
+  rating: number
+  rank: number | null
+  bestLeague: number
+  bestRating: number
+  bestRank: number | null
+  lastLeague: number
+  lastRating: number
+  lastRank: number | null
+  steps: { rank: number; rating: number; need: number | null; reached: boolean }[]
 }
 
 export interface DuelSheetRank {
@@ -2299,13 +2328,6 @@ export interface AiText {
   atUtc: string
 }
 
-/** «Тренер подобрал задачи»: против каких карт качаться, по журналу боёв. */
-export interface TrainerPlan {
-  focus: { card: string; games: number; winPercent: number; deltaPercent: number }[]
-  games: number
-  coach: string | null
-  locked: boolean
-}
 
 /** Задание дня: в игре проверяется по журналу боёв, в приложении - отметкой самого приложения. */
 export type QuestKey = 'war2' | 'win2' | 'play5' | 'crowns3' | 'flawless' | 'streak2' | 'trainer' | 'tip' | 'decks'

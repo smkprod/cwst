@@ -6,14 +6,12 @@ import type { LinkedPlayer, MyStats, PlayerHistory, PlayerProfile, PlayerWeekHis
 import { fmt, fmtShort } from '../lib/format'
 import { haptic, shareToTelegram } from '../lib/telegram'
 import { AchievementsCard } from './AchievementsCard'
-import { PlayerLooksCard } from './PlayerLooksCard'
 import { useT, perfLabel, type Translations } from '../lib/i18n'
 import { TournamentHistoryCard } from './TournamentHistoryCard'
 import { PlayerProfileCard } from './PlayerProfileCard'
 import { DecksButton } from './DecksButton'
 import { BattleAnalysisView } from './BattleAnalysisView'
 import { MatchHistoryView } from './MatchHistoryView'
-import { TiltCard } from './TiltCard'
 import { Icon, type IconName } from './ui/Icon'
 import { SectionHead } from './ui/Section'
 
@@ -116,18 +114,15 @@ export function MyStatsView({ defaultSection = 'clan', battlesView = 'history', 
     <>
     {/* Итог дня - первой: это повод заглянуть сюда каждый день, а не только в КВ */}
     {playerTag && <DayCard playerTag={playerTag} />}
-    {/* «Стоп-тильт» — первой карточкой: это то, за чем игрок сюда приходит */}
-    <TiltCard />
-    <PlayerLooksCard />
     <div className="me-sections">
-      <button
-        className={`me-section ${section === 'clan' ? 'me-section-on' : ''}`}
-        onClick={() => switchTo('clan')}
-      >{t.me.sectionClan}</button>
       <button
         className={`me-section ${section === 'battles' ? 'me-section-on' : ''}`}
         onClick={() => switchTo('battles')}
       >{t.battles.section}</button>
+      <button
+        className={`me-section ${section === 'clan' ? 'me-section-on' : ''}`}
+        onClick={() => switchTo('clan')}
+      >{t.me.sectionClan}</button>
       <button
         className={`me-section ${section === 'game' ? 'me-section-on' : ''}`}
         onClick={() => switchTo('game')}
@@ -190,12 +185,12 @@ export function MyStatsView({ defaultSection = 'clan', battlesView = 'history', 
 
   return (
     <div>
+      {/* Имя и клан - в шапке профиля выше; здесь - как играешь КВ в этом клане */}
       <div className="me-header">
         <div className="me-title-row">
-          <h2 className="me-name">{s.name}</h2>
           <span className={`perf-chip ${perf.cls}`}><Icon name={perf.icon} size={13} /> {perfTranslated}</span>
+          <span className="muted small">{s.clanName} · {t.me.rankOf} #{s.rank} {t.me.of} {s.clanSize}</span>
         </div>
-        <p className="muted small">{s.clanName} · {t.me.rankOf} #{s.rank} {t.me.of} {s.clanSize}</p>
       </div>
 
       {sectionTabs}

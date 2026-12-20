@@ -3,7 +3,6 @@ import ReactDOM from 'react-dom/client'
 import App from './App'
 import { ChallengePromo } from './components/ChallengePromo'
 import { FeedbackSheet } from './components/FeedbackSheet'
-import { TipSheet } from './components/TipSheet'
 import { QuestToast } from './components/QuestsCard'
 import { WrappedHost } from './components/WrappedStories'
 import { AdventHost, AdventSplash } from './components/Advent'
@@ -32,6 +31,7 @@ import './styles/ui-warprep.css'
 import './styles/ui-winter.css'
 import './styles/ui-advent.css'
 import './styles/ui-fun.css'
+import './styles/ui-profile.css'
 import './styles/ui-wrapped.css'
 import { applyWinterTheme } from './lib/winter'
 
@@ -53,7 +53,6 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
               <App />
               <ChallengePromo />
               <FeedbackSheet />
-              <TipSheet />
               <QuestToast />
               <WrappedHost />
               <AdventSplash />

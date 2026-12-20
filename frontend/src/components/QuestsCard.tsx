@@ -2,9 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { api } from '../lib/api'
 import { useT, type Translations } from '../lib/i18n'
 import { haptic, hapticNotify } from '../lib/telegram'
-import { openTrainer } from '../lib/trainer'
-import { openTip } from '../lib/tipSheet'
-import { ARENA_TIPS } from '../lib/tips'
 import { QUESTS_CHANGED, QUEST_PINGED, markQuestsSeen, openDecks, rememberQuests, type QuestPinged } from '../lib/quests'
 import type { DailyQuests, QuestItem, QuestKey } from '../types'
 import { GameIcon, type GameIconName } from './GameIcon'
@@ -100,9 +97,7 @@ export function QuestsCard() {
 
   const go = (item: QuestItem) => {
     haptic('medium')
-    if (item.key === 'trainer') openTrainer()
-    else if (item.key === 'tip') openTip(ARENA_TIPS[new Date().getDate() % ARENA_TIPS.length])
-    else if (item.key === 'decks') openDecks()
+    if (item.key === 'decks') openDecks()
   }
 
   const toggleRemind = () => {

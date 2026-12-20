@@ -30,8 +30,4 @@ public class ClanAiTests
     [InlineData("xx", "по-русски")]
     public void Lang_FallsBackToRussian(string lang, string expected) =>
         Assert.Equal(expected, ClanAiUseCase.Lang(lang));
-
-    [Fact]
-    public void TrainerCovers_TheEnemyCardsOfThePuzzles() =>
-        Assert.Equal(11, TrainerAiUseCase.Covered.Count);
 }

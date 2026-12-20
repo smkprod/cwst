@@ -195,6 +195,15 @@ public class PlayerController(
 
     public record LinkRequest(string Tag);
     public record AvatarRequest(string? Key);
+
+    /// <summary>GET /api/players/{tag}/ladder — Путь легенд: место в мире и сколько рейтинга до топ-1000…топ-1.</summary>
+    [HttpGet("{tag}/ladder")]
+    public async Task<IActionResult> Ladder(string tag, CancellationToken ct)
+    {
+        var r = await HttpContext.RequestServices.GetRequiredService<PlayerLadderUseCase>()
+            .ExecuteAsync("#" + tag.TrimStart('#').ToUpperInvariant(), ct);
+        return r is null ? NotFound(new { error = "player_not_found" }) : Ok(r);
+    }
     public record AccountRequest(string Tag);
 
     /// <summary>GET /api/players/me/accounts — сохранённые аккаунты (основной и твинки), активный первым.</summary>
@@ -667,7 +676,12 @@ public class PlayerController(
             Losses: info.Losses,
             MaxCardLevel: info.MaxCardLevel,
             Analysis: analysis,
-            RoyaleApiUrl: $"https://royaleapi.com/player/{Uri.EscapeDataString(playerTag.TrimStart('#'))}");
+            RoyaleApiUrl: $"https://royaleapi.com/player/{Uri.EscapeDataString(playerTag.TrimStart('#'))}",
+            Role: info.Role,
+            TotalDonations: info.TotalDonations,
+            ChallengeMaxWins: info.ChallengeMaxWins,
+            LastPathOfLegend: Pol(info.LastPathOfLegend),
+            Badges: info.Badges.Select(b => new BadgeDto(b.Name, b.Level, b.MaxLevel, b.Progress, b.Target, b.IconUrl)).ToList());
 
         return Ok(profileDto);
     }

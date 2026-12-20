@@ -31,6 +31,27 @@ public class CrPlayerInfo
     public List<CrDeckCard> CurrentDeck { get; set; } = [];
 
     public List<CrCard> Cards { get; set; } = [];
+
+    // --- Для профиля игрока ---
+    /// <summary>Роль в клане: leader, coLeader, elder, member; null - без клана.</summary>
+    public string? Role { get; set; }
+    public int TotalDonations { get; set; }
+    public int ChallengeMaxWins { get; set; }
+    public CrPathOfLegend? LastPathOfLegend { get; set; }
+
+    /// <summary>Значки игры: годы в игре, 12 побед в испытаниях, мастерство и т.д.</summary>
+    public List<CrBadge> Badges { get; set; } = [];
+}
+
+/// <summary>Значок профиля из игры (раздел «Значки»).</summary>
+public class CrBadge
+{
+    public required string Name { get; set; }
+    public int Level { get; set; }
+    public int MaxLevel { get; set; }
+    public int Progress { get; set; }
+    public int Target { get; set; }
+    public string? IconUrl { get; set; }
 }
 
 /// <summary>Результат сезона Пути Легенд (Path of Legends) — прямо из API.</summary>

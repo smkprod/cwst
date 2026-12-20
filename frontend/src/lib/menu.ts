@@ -7,15 +7,15 @@ import type { MoreSection } from '../components/MoreView'
  */
 
 /**
- * Спрятано насовсем: бот - про клановую войну, а тренажёр с фишками и дуэли с
- * турнирами - нет. Код на месте: вернуть - убрать отсюда (и Retired на сервере).
+ * Спрятано: бот - про клановую войну, а дуэли с турнирами - нет. Код на месте:
+ * вернуть - убрать отсюда (и Retired на сервере). Тренажёр с фишками удалён совсем.
  */
-export const RETIRED_TRAINER = true
 export const RETIRED_DUELS = true
 
 export function hiddenTabs(config: AppConfig | null | undefined): Set<MenuTab> {
   const set = new Set(config?.hiddenTabs ?? [])
-  if (RETIRED_TRAINER) set.add('trainer')
+  // Тренажёр удалён: старый выбор владельца «спрятать тренажёр» больше ни на что не влияет
+  set.delete('trainer')
   return set
 }
 
@@ -25,7 +25,6 @@ export function hiddenTabs(config: AppConfig | null | undefined): Set<MenuTab> {
  */
 export function moreInBar(hidden: Set<MenuTab>): MoreSection[] {
   return [
-    ...(hidden.has('trainer') && !RETIRED_TRAINER ? [] : ['trainer', 'tips'] as MoreSection[]),
     ...(hidden.has('decks') ? [] : ['builder', 'worldTop'] as MoreSection[]),
     ...(hidden.has('play') ? [] : ['challenge'] as MoreSection[]),
     ...(hidden.has('play') && !RETIRED_DUELS ? [] : ['duel', 'tournament'] as MoreSection[]),

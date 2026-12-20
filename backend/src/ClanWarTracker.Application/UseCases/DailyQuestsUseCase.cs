@@ -48,8 +48,9 @@ public class DailyQuestsUseCase(
     /// <summary>Посложнее: нужен хороший бой, а не просто бои.</summary>
     private static readonly string[] Hard = [Crowns, Flawless, Streak];
 
-    /// <summary>В приложении. Тренажёр чаще: это то, ради чего стоит зайти, остальное - для разнообразия.</summary>
-    private static readonly string[] Apps = [Trainer, Tip, Trainer, Decks, Trainer, Tip, Trainer];
+    /// <summary>В приложении: тренажёр с фишками удалён, осталось задание на колоды.
+    /// Ключи trainer и tip остаются - у старых заданий в базе они записаны.</summary>
+    private static readonly string[] Apps = [Decks];
 
     public static readonly string[] AppKeys = [Trainer, Tip, Decks];
 
@@ -123,9 +124,7 @@ public class DailyQuestsUseCase(
         var h = Fnv($"{day}|{telegramUserId}");
         var easy = Easy[(int)(h % (uint)Easy.Length)];
         var hard = Hard[(int)(h / 7 % (uint)Hard.Length)];
-        // Тренажёр и фишки спрятаны - из заданий «в приложении» остаются колоды
-        var apps = Retired.Trainer ? [Decks] : Apps;
-        var app = apps[(int)(h / 49 % (uint)apps.Length)];
+        var app = Apps[(int)(h / 49 % (uint)Apps.Length)];
         return inClan && IsWarDay(day) ? [War, easy, app] : [easy, hard, app];
     }
 

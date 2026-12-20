@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { ProfileHero } from './ProfileHero'
 import { Icon } from './ui/Icon'
 import { SectionHead } from './ui/Section'
 import { api } from '../lib/api'
@@ -15,15 +16,14 @@ import { OPEN_CHALLENGE } from '../lib/promo'
 import { MyStatsView, type BattlesView, type MeSection } from './MyStatsView'
 import { MoreView } from './MoreView'
 import { ModeHeader, TabBar, usePlusState, type BarTab } from './AppChrome'
-import { DecksHub, PlayHub, TrainerHub, type DecksSection, type PlaySection } from './PlayerHub'
-import { OPEN_TRAINER } from '../lib/trainer'
+import { DecksHub, PlayHub, type DecksSection, type PlaySection } from './PlayerHub'
 import { OPEN_DECKS, useQuestsSeen } from '../lib/quests'
 import { QuestsCard } from './QuestsCard'
 import { Showcase } from './Showcase'
 import { RETIRED_DUELS, hiddenTabs, moreInBar, withShop } from '../lib/menu'
 import type { MenuTab } from '../types'
 
-export type SoloTab = 'me' | 'decks' | 'trainer' | 'play' | 'clan' | 'more' | 'creatorChallenge' | 'shop'
+export type SoloTab = 'me' | 'decks' | 'play' | 'clan' | 'more' | 'creatorChallenge' | 'shop'
 
 /** Почему у игрока нет экрана войны: клан не подключён или у подключённого нет войны. */
 export type SoloReason = 'noClan' | 'noWar'
@@ -62,11 +62,6 @@ export function ClanlessView({ reason = 'noClan', initialTab = 'me', meSection =
     const go = () => { setPlay(p => ({ initial: 'challenge', key: p.key + 1 })); setTab('play') }
     window.addEventListener(OPEN_CHALLENGE, go)
     return () => window.removeEventListener(OPEN_CHALLENGE, go)
-  }, [])
-  useEffect(() => {
-    const go = () => setTab('trainer')
-    window.addEventListener(OPEN_TRAINER, go)
-    return () => window.removeEventListener(OPEN_TRAINER, go)
   }, [])
   useEffect(() => {
     const go = () => setTab('decks')
@@ -123,7 +118,6 @@ export function ClanlessView({ reason = 'noClan', initialTab = 'me', meSection =
   const body: BarTab<SoloTab>[] = [
     { id: 'me', icon: 'user', label: t.tabs.profile, badge: questsSeen ? undefined : 'dot' },
     { id: 'decks', icon: 'cards', label: t.tabs.decks },
-    { id: 'trainer', icon: 'target', label: t.tabs.trainer, badge: plus && !hasPlus ? 'plus' : undefined },
     { id: 'play', icon: 'ticket', label: RETIRED_DUELS ? t.tabs.challenge : t.tabs.play },
     { id: 'clan', icon: 'castle', label: t.clanless.tabClan },
   ]
@@ -141,13 +135,13 @@ export function ClanlessView({ reason = 'noClan', initialTab = 'me', meSection =
         {tab === 'shop' && <Showcase embedded initialTab="plus" onClose={() => setTab('me')} />}
         {tab === 'me' && (
           <div className="fade-in">
+            <ProfileHero />
             <QuestsCard />
             <MyStatsView defaultSection={meSection} battlesView={battlesView} openMatchId={openMatchId} />
           </div>
         )}
 
         {tab === 'decks' && <DecksHub initial={decksInitial} />}
-        {tab === 'trainer' && <TrainerHub />}
         {tab === 'play' && <PlayHub key={play.key} initial={play.initial} />}
 
         {tab === 'clan' && (
