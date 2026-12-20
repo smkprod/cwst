@@ -301,3 +301,90 @@
 @media (prefers-reduced-motion: reduce) { .ch-emblem, .ch-week, .ch-pod { animation: none; } }
 .ch-pod-av .pl-avatar { width: 50px; height: 50px; }
 .ch-pod-1 .ch-pod-av .pl-avatar { width: 66px; height: 66px; }
+
+/* ===== Страница войны ===== */
+.wp-hero { position: relative; overflow: hidden; margin: 0 0 10px; padding: 14px 16px 16px; border-radius: 24px; color: #fff;
+  border: 1px solid rgba(255, 120, 80, 0.35); box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45); animation: phIn 0.55s cubic-bezier(0.2, 1, 0.3, 1) both; }
+.wp-hero > *:not(.ph-bg):not(.ph-veil) { position: relative; }
+.wp-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.wp-clan { margin: 0; font-size: 22px; font-weight: 900; letter-spacing: -0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wp-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 12px; }
+.wp-badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; background: rgba(255, 255, 255, 0.14); }
+.wp-badge-war { background: linear-gradient(90deg, #ff5a6e, #ff9a3d); box-shadow: 0 4px 14px rgba(255, 90, 110, 0.35); }
+.wp-timer { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 900;
+  font-variant-numeric: tabular-nums; background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.15); }
+.wp-urgent .wp-timer { background: rgba(255, 60, 80, 0.35); border-color: rgba(255, 120, 120, 0.6); animation: wpBeat 1s ease-in-out infinite; }
+@keyframes wpBeat { 50% { transform: scale(1.05); } }
+.wp-main { display: flex; align-items: center; gap: 14px; }
+.wp-ring { position: relative; width: 118px; height: 118px; flex-shrink: 0; }
+.wp-ring svg { transform: rotate(-90deg); }
+.wp-ring-bg { fill: none; stroke: rgba(255, 255, 255, 0.12); stroke-width: 10; }
+.wp-ring-fg { fill: none; stroke: url(#wpRing); stroke-width: 10; stroke-linecap: round; filter: drop-shadow(0 0 6px rgba(255, 140, 80, 0.7)); }
+.wp-ring-in { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.wp-ring-in b { font-size: 26px; font-weight: 900; line-height: 1; }
+.wp-ring-in small { font-size: 10.5px; color: rgba(255, 255, 255, 0.7); }
+.wp-facts { flex: 1; min-width: 0; display: grid; gap: 6px; }
+.wp-fact { display: flex; align-items: baseline; gap: 8px; padding: 7px 10px; border-radius: 12px; background: rgba(255, 255, 255, 0.07); }
+.wp-fact b { font-size: 18px; font-weight: 900; }
+.wp-fact span { font-size: 11.5px; color: rgba(255, 255, 255, 0.65); }
+.wp-place-1 { background: linear-gradient(90deg, rgba(255, 200, 61, 0.35), rgba(255, 200, 61, 0.08)); }
+.wp-place-1 b { color: #ffd36b; }
+.wp-place-2 b { color: #e4ebf5; }
+.wp-place-3 b { color: #f0b27a; }
+.wp-me { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 9px 12px; border-radius: 14px; font-size: 13px; font-weight: 800;
+  background: linear-gradient(90deg, rgba(255, 90, 110, 0.3), rgba(255, 90, 110, 0.08)); border: 1px solid rgba(255, 120, 120, 0.45); }
+.wp-me .pl-avatar { margin: 0; }
+.wp-me > span:nth-child(2) { flex: 1; }
+.wp-me-done { background: linear-gradient(90deg, rgba(75, 224, 138, 0.28), rgba(75, 224, 138, 0.06)); border-color: rgba(75, 224, 138, 0.5); }
+.wp-dots { display: flex; gap: 4px; }
+.wp-dots i { width: 10px; height: 10px; border-radius: 50%; background: rgba(255, 255, 255, 0.2); }
+.wp-dots i.on { background: #4be08a; box-shadow: 0 0 6px rgba(75, 224, 138, 0.7); }
+
+.wp-tabs { position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 0 0 10px; padding: 4px;
+  border-radius: 16px; background: color-mix(in srgb, var(--bg, #0c1630) 88%, transparent); backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.08); }
+.wp-tab { position: relative; display: grid; justify-items: center; gap: 1px; padding: 7px 2px; border: 0; border-radius: 12px; background: none;
+  color: var(--text-muted, #9aa3c7); font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
+.wp-tab span { font-size: 17px; line-height: 1; }
+.wp-tab-on { color: #fff; background: linear-gradient(135deg, rgba(255, 90, 110, 0.5), rgba(255, 154, 61, 0.35)); box-shadow: 0 4px 14px rgba(255, 90, 110, 0.3); }
+.wp-tab em { position: absolute; top: 3px; right: 8px; min-width: 18px; height: 18px; padding: 0 5px; display: grid; place-items: center; border-radius: 999px;
+  font-style: normal; font-size: 10.5px; font-weight: 900; background: #ff5a6e; color: #fff; }
+
+.wp-nf-count { font-size: 12.5px; font-weight: 800; color: #ff9a8a; }
+.wp-nf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
+.wp-chip { display: grid; justify-items: center; gap: 3px; padding: 9px 4px 7px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04); color: inherit; font: inherit; cursor: pointer; min-width: 0; animation: phIn 0.4s cubic-bezier(0.2, 1, 0.3, 1) both; }
+.wp-chip-av .pl-avatar { margin: 0; width: 30px; height: 30px; }
+.wp-chip-ini { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; font-weight: 900; background: rgba(255, 255, 255, 0.12); }
+.wp-chip-name { max-width: 100%; font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wp-chip-left { font-size: 11px; font-weight: 900; padding: 1px 7px; border-radius: 999px; }
+.wp-chip-4 .wp-chip-left { background: rgba(255, 90, 110, 0.25); color: #ff8a8a; }
+.wp-chip-3 .wp-chip-left, .wp-chip-2 .wp-chip-left { background: rgba(255, 170, 60, 0.22); color: #ffc070; }
+.wp-chip-1 .wp-chip-left { background: rgba(255, 220, 90, 0.2); color: #ffe08a; }
+.wp-chip-4 { border-color: rgba(255, 90, 110, 0.35); }
+.wp-nf-nudge { margin-top: 10px; }
+.wp-allgood { display: flex; align-items: center; gap: 10px; font-size: 15px; }
+.wp-allgood span { font-size: 28px; }
+@media (prefers-reduced-motion: reduce) { .wp-hero, .wp-chip, .wp-urgent .wp-timer { animation: none; } }
+
+/* ===== Путь клана по лигам: горизонтальная трасса с флагом ===== */
+.ct-wrap { margin-top: 12px; }
+.ct-head { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 800; color: rgba(255, 255, 255, 0.7); margin-bottom: 6px; }
+.ct-scroll { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; padding: 4px 0 24px; margin: 0 -4px; }
+.ct-scroll::-webkit-scrollbar { display: none; }
+.ct-track { position: relative; display: flex; }
+.ct-tier { position: relative; flex-shrink: 0; width: 210px; padding: 0 6px; }
+.ct-tier-name { display: flex; align-items: center; gap: 6px; margin-bottom: 34px; font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.4px; }
+.ct-rail { position: relative; height: 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); overflow: visible; }
+.ct-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; animation: phGrow 1.3s cubic-bezier(0.2, 1, 0.3, 1) both; transform-origin: left; }
+.ct-t0 .ct-fill { background: linear-gradient(90deg, #8a4b22, #e0a874); }
+.ct-t1 .ct-fill { background: linear-gradient(90deg, #7d8aa0, #e9eef6); }
+.ct-t2 .ct-fill { background: linear-gradient(90deg, #c27a0e, #ffd36b); box-shadow: 0 0 10px rgba(255, 200, 61, 0.6); }
+.ct-t3 .ct-fill { background: linear-gradient(90deg, #6b2fd6, #ff5a9e, #ffd36b); box-shadow: 0 0 12px rgba(214, 160, 255, 0.7); }
+.ct-notch { position: absolute; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; display: grid; place-items: center; border-radius: 50%;
+  font-size: 9px; font-weight: 900; background: #1b2347; border: 2px solid rgba(255, 255, 255, 0.25); color: rgba(255, 255, 255, 0.7); }
+.ct-notch.on { background: #ffc83d; border-color: #fff; color: #2a1200; }
+.ct-notch small { position: absolute; top: 19px; white-space: nowrap; font-size: 9.5px; font-weight: 700; color: rgba(255, 255, 255, 0.55); }
+.ct-flag { position: absolute; top: -26px; margin-left: -14px; font-size: 22px; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.5)); animation: ctFlag 1.4s ease-in-out infinite; }
+@keyframes ctFlag { 50% { transform: translateY(-4px) rotate(-6deg); } }
+.ct-need { position: absolute; top: -24px; margin-left: -18px; padding: 1px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 900; background: #4be08a; color: #0c2a1a; white-space: nowrap; }

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../lib/api'
 import { useT } from '../lib/i18n'
 import { haptic } from '../lib/telegram'
@@ -6,7 +6,6 @@ import { useCountUp } from '../lib/anim'
 import { PlayerAvatar } from '../lib/sponsorMarks'
 import type { ClanOverview, ClanStatus } from '../types'
 import { Icon } from './ui/Icon'
-import { Road, type RoadNode } from './PolPath'
 
 type C = ReturnType<typeof useT>['t']['clanPage']
 const fmt = (n: number) => Math.round(n).toLocaleString('ru-RU').replace(/,/g, ' ')
@@ -61,7 +60,6 @@ export function ClanHero({ status }: { status: ClanStatus }) {
   const { t } = useT()
   const c = t.clanPage
   const [ov, setOv] = useState<ClanOverview | null>(null)
-  const [road, setRoad] = useState(false)
   useEffect(() => { api.getClanOverview(status.clanTag).then(setOv).catch(() => { /* без обзора - из статуса */ }) }, [status.clanTag])
 
   const trophies = ov?.warTrophies ?? 0
@@ -92,10 +90,10 @@ export function ClanHero({ status }: { status: ClanStatus }) {
         <span className="ph-spark ph-spark-1" /><span className="ph-spark ph-spark-2" /><span className="ph-spark ph-spark-3" />
 
         <div className="ph-top">
-          <button className="ch-emblem" onClick={() => { haptic('light'); setRoad(true) }} aria-label={c.leaguePath}>
+          <div className="ch-emblem" aria-label={c.leaguePath}>
             {elite && <span className="ph-crown">👑</span>}
             <ClanLeagueEmblem i={li} size={74} />
-          </button>
+          </div>
           <div className="ph-id">
             <h2 className="ph-name">{status.clanName}</h2>
             <span className="ph-tag">{status.clanTag}{ov?.countryName ? ` · ${ov.countryName}` : ''}</span>
@@ -106,7 +104,7 @@ export function ClanHero({ status }: { status: ClanStatus }) {
           </div>
         </div>
 
-        <button className="ph-trophies ch-trophies" onClick={() => { haptic('light'); setRoad(true) }}>
+        <div className="ph-trophies ch-trophies">
           <span className="ph-trophy-ico">⚔️</span>
           <div className="ph-trophy-main">
             <b>{fmt(shownTrophies)}</b>
@@ -117,7 +115,9 @@ export function ClanHero({ status }: { status: ClanStatus }) {
             <b>{nextAt ? `+${fmt(nextAt - trophies)}` : '👑'}</b>
             <div className="ph-best-bar"><i style={{ width: `${pct}%` }} /></div>
           </div>
-        </button>
+        </div>
+
+        {ov && <LeagueTrack trophies={trophies} li={li} c={c} />}
 
         <div className="ph-stats">
           <Stat v={ov?.memberCount ?? status.players.length} l={c.members} d={0} suffix="/50" />
@@ -165,7 +165,6 @@ export function ClanHero({ status }: { status: ClanStatus }) {
         </section>
       )}
 
-      {road && <ClanRoadSheet trophies={trophies} li={li} c={c} onClose={() => setRoad(false)} />}
     </>
   )
 }
@@ -180,27 +179,55 @@ function Stat({ v, l, d, suffix = '', prefix = '' }: { v: number; l: string; d: 
   )
 }
 
-/** Путь клана по лигам КВ: 12 ступеней от бронзы до легенды. */
-function ClanRoadSheet({ trophies, li, c, onClose }: { trophies: number; li: number; c: C; onClose: () => void }) {
-  const nodes: RoadNode[] = LEAGUE_AT.map((at, i) => ({
-    key: `cl${i}`, title: leagueTitle(i, c), sub: `${fmt(at)} ${c.trophiesShort}`, done: i <= li,
-    need: i === li + 1 ? `+${fmt(at - trophies)}` : null,
-    emblem: ({ here, next }) => <ClanLeagueEmblem i={i} size={here ? 62 : 46} dim={i > li && !next} />,
-  }))
+/**
+ * Путь клана по лигам КВ - трасса слева направо: четыре лиги по три ступени, полоса
+ * заполняется до текущих кубков, флаг клана стоит на своём месте, до следующей
+ * ступени - «+N». Сразу прокручена к флагу.
+ */
+function LeagueTrack({ trophies, li, c }: { trophies: number; li: number; c: C }) {
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = box.current?.querySelector('.ct-flag') as HTMLElement | null
+    el?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' })
+  }, [])
+  const tiers = [0, 1, 2, 3]
+  // Позиция внутри лиги: ступени I, II, III на 0%, 33%, 66%; конец лиги - начало следующей
+  const posIn = (t: number) => {
+    const start = LEAGUE_AT[t * 3], end = LEAGUE_AT[t * 3 + 3] ?? LEAGUE_AT[t * 3 + 2] + 1500
+    if (trophies <= start) return 0
+    if (trophies >= end) return 100
+    const steps = [LEAGUE_AT[t * 3], LEAGUE_AT[t * 3 + 1], LEAGUE_AT[t * 3 + 2], end]
+    const k = steps.findIndex((v, i) => trophies >= v && trophies < steps[i + 1])
+    return (k + (trophies - steps[k]) / (steps[k + 1] - steps[k])) * 33.33
+  }
+  const curTier = Math.floor(li / 3)
+  const nextAt = LEAGUE_AT[li + 1]
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal-sheet fade-up pr-sheet" onClick={e => e.stopPropagation()} role="dialog" aria-modal="true">
-        <div className="modal-grip" />
-        <div className="modal-head">
-          <div className="modal-title-wrap"><h3 className="modal-name">{c.leaguePath}</h3></div>
-          <button className="modal-close" onClick={onClose} aria-label={c.close}><Icon name="x" size={16} /></button>
+    <div className="ct-wrap">
+      <div className="ct-head"><span>{c.leaguePath}</span>{nextAt && <span>{c.toNext.replace('{league}', leagueTitle(li + 1, c))}: +{fmt(nextAt - trophies)}</span>}</div>
+      <div className="ct-scroll" ref={box}>
+        <div className="ct-track">
+          {tiers.map(t => {
+            const fill = posIn(t)
+            return (
+              <div key={t} className={`ct-tier ct-t${t}`}>
+                <span className="ct-tier-name"><ClanLeagueEmblem i={t * 3 + Math.min(2, Math.max(0, li - t * 3))} size={20} dim={t > curTier} /> {c.leagues[t]}</span>
+                <div className="ct-rail">
+                  <span className="ct-fill" style={{ width: `${fill}%` }} />
+                  {[0, 1, 2].map(k => {
+                    const i = t * 3 + k
+                    return (
+                      <span key={k} className={`ct-notch ${i <= li ? 'on' : ''}`} style={{ left: `${k * 33.33 + 3}%` }}>
+                        {ROMAN[k]}<small>{fmt(LEAGUE_AT[i])}</small>
+                      </span>
+                    )
+                  })}
+                  {t === curTier && <span className="ct-flag" style={{ left: `${Math.max(4, fill)}%` }}>🚩</span>}
+                </div>
+              </div>
+            )
+          })}
         </div>
-        <div className="pr-now">
-          <ClanLeagueEmblem i={li} size={40} />
-          <span><b>{leagueTitle(li, c)}</b><small>{fmt(trophies)} {c.trophiesShort}</small></span>
-        </div>
-        <div className="pr-scroll"><Road nodes={nodes} avatar={null} startText="" marker={<span className="ch-me">🏰</span>} /></div>
-        <p className="muted small">{c.roadNote}</p>
       </div>
     </div>
   )

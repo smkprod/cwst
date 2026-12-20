@@ -2471,6 +2471,24 @@ const ru = {
     roadNote: "Лиги клановой войны по кубкам КВ: побеждайте в гонках — и клан поднимется до Легенды.",
   },
 
+  warPage: {
+    day: "день",
+    decks: "колод сегодня",
+    racePlace: "место из {n}",
+    medalsToday: "медалей сегодня",
+    medalsWeek: "медалей за неделю",
+    done44: "сыграли 4/4",
+    meDone: "Ты доиграл все 4 — красавчик!",
+    meLeft: "Тебе осталось {n} — не теряй медали",
+    tabToday: "Сегодня",
+    tabRace: "Гонка",
+    tabInsights: "Разбор",
+    tabHistory: "История",
+    notDone: "Не доиграли",
+    decksLeft: "{n} колод",
+    allDone: "Все доиграли сегодня — клан в огне!",
+  },
+
   fb: {
     title: 'Что добавить в Clanify?',
     lead: 'Ответ читает автор бота — по ним решаем, что делать дальше. 30 секунд.',
@@ -5120,6 +5138,24 @@ const uk: Translations = {
     roadNote: "Ліги кланової війни за кубками КВ: перемагайте в гонках — і клан підніметься до Легенди.",
   },
 
+  warPage: {
+    day: "день",
+    decks: "колод сьогодні",
+    racePlace: "місце з {n}",
+    medalsToday: "медалей сьогодні",
+    medalsWeek: "медалей за тиждень",
+    done44: "зіграли 4/4",
+    meDone: "Ти дограв усі 4 — красень!",
+    meLeft: "Тобі лишилось {n} — не втрачай медалі",
+    tabToday: "Сьогодні",
+    tabRace: "Гонка",
+    tabInsights: "Розбір",
+    tabHistory: "Історія",
+    notDone: "Не дограли",
+    decksLeft: "{n} колод",
+    allDone: "Усі дограли сьогодні — клан у вогні!",
+  },
+
   fb: {
     title: 'Що додати в Clanify?',
     lead: 'Відповідь читає автор бота — за ними вирішуємо, що робити далі. 30 секунд.',
@@ -7765,6 +7801,24 @@ const en: Translations = {
     close: "Close",
     trophiesShort: "war tr.",
     roadNote: "Clan war leagues by war trophies: win races and the clan climbs to Legendary.",
+  },
+
+  warPage: {
+    day: "day",
+    decks: "decks today",
+    racePlace: "place of {n}",
+    medalsToday: "medals today",
+    medalsWeek: "medals this week",
+    done44: "played 4/4",
+    meDone: "You played all 4 — nice!",
+    meLeft: "{n} left for you — don’t lose medals",
+    tabToday: "Today",
+    tabRace: "Race",
+    tabInsights: "Insights",
+    tabHistory: "History",
+    notDone: "Still to play",
+    decksLeft: "{n} decks",
+    allDone: "Everyone played today — the clan is on fire!",
   },
 
   fb: {
