@@ -6,8 +6,17 @@ import type { MoreSection } from '../components/MoreView'
  * ставим в середину меню - так он сразу на глазах, а не в углу среди прочих.
  */
 
+/**
+ * Спрятано насовсем: бот - про клановую войну, а тренажёр с фишками и дуэли с
+ * турнирами - нет. Код на месте: вернуть - убрать отсюда (и Retired на сервере).
+ */
+export const RETIRED_TRAINER = true
+export const RETIRED_DUELS = true
+
 export function hiddenTabs(config: AppConfig | null | undefined): Set<MenuTab> {
-  return new Set(config?.hiddenTabs ?? [])
+  const set = new Set(config?.hiddenTabs ?? [])
+  if (RETIRED_TRAINER) set.add('trainer')
+  return set
 }
 
 /**
@@ -16,9 +25,10 @@ export function hiddenTabs(config: AppConfig | null | undefined): Set<MenuTab> {
  */
 export function moreInBar(hidden: Set<MenuTab>): MoreSection[] {
   return [
-    ...(hidden.has('trainer') ? [] : ['trainer', 'tips'] as MoreSection[]),
+    ...(hidden.has('trainer') && !RETIRED_TRAINER ? [] : ['trainer', 'tips'] as MoreSection[]),
     ...(hidden.has('decks') ? [] : ['builder', 'worldTop'] as MoreSection[]),
-    ...(hidden.has('play') ? [] : ['challenge', 'duel', 'tournament'] as MoreSection[]),
+    ...(hidden.has('play') ? [] : ['challenge'] as MoreSection[]),
+    ...(hidden.has('play') && !RETIRED_DUELS ? [] : ['duel', 'tournament'] as MoreSection[]),
   ]
 }
 

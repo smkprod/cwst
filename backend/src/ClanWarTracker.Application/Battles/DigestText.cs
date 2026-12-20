@@ -123,7 +123,9 @@ public static class DigestText
 
     public static IReadOnlyList<IReadOnlyList<BotButton>> MorningButtons(BotText t) =>
     [
-        [new BotButton(t.DgBtnReview, Url: "startapp:review"), new BotButton(t.DgBtnDuel, SwitchInline: "duel")],
+        Retired.Duels
+            ? [new BotButton(t.DgBtnReview, Url: "startapp:review")]
+            : [new BotButton(t.DgBtnReview, Url: "startapp:review"), new BotButton(t.DgBtnDuel, SwitchInline: "duel")],
         [new BotButton(t.DgBtnOff, DigestOffCallback)],
     ];
 

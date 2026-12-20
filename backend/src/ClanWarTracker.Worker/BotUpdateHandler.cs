@@ -1661,7 +1661,6 @@ public class BotUpdateHandler(
             {
                 new[] { "me", "Короткий разбор твоих боёв" }, new[] { "deck", "Твоя колода из последнего боя" },
                 new[] { "meta", "Лучшие колоды топа за неделю" }, new[] { "tracker", "Трекер боёв: разбор после каждого боя" },
-                new[] { "duel", "Лига дуэлей 1×1" },
                 new[] { "plus", "Clanify Плюс" },
                 new[] { "help", "Что умеет бот" }, new[] { "paysupport", "Помощь с оплатой" }, new[] { "terms", "Условия" },
             }),
@@ -1669,7 +1668,6 @@ public class BotUpdateHandler(
             {
                 new[] { "me", "Короткий розбір твоїх боїв" }, new[] { "deck", "Твоя колода з останнього бою" },
                 new[] { "meta", "Найкращі колоди топу за тиждень" }, new[] { "tracker", "Трекер боїв: розбір після кожного бою" },
-                new[] { "duel", "Ліга дуелей 1×1" },
                 new[] { "plus", "Clanify Плюс" },
                 new[] { "help", "Що вміє бот" }, new[] { "paysupport", "Допомога з оплатою" }, new[] { "terms", "Умови" },
             }),
@@ -1677,7 +1675,6 @@ public class BotUpdateHandler(
             {
                 new[] { "me", "A short review of your battles" }, new[] { "deck", "Your deck from the last battle" },
                 new[] { "meta", "The top's best decks this week" }, new[] { "tracker", "Battle tracker: a breakdown after every battle" },
-                new[] { "duel", "1v1 duel league" },
                 new[] { "plus", "Clanify Plus" },
                 new[] { "help", "What the bot can do" }, new[] { "paysupport", "Payment help" }, new[] { "terms", "Terms" },
             }),

@@ -54,7 +54,7 @@ import { AdventBanner } from './components/Advent'
 import { AvatarCard, ClanFunCard } from './components/ClanFun'
 import { ClanChallengeCard } from './components/ClanChallenge'
 import { Showcase } from './components/Showcase'
-import { hiddenTabs, moreInBar, withShop } from './lib/menu'
+import { RETIRED_DUELS, RETIRED_TRAINER, hiddenTabs, moreInBar, withShop } from './lib/menu'
 import { WorldTopEntry } from './components/WorldTopEntry'
 import { weekKing } from './lib/king'
 import { canUseOwnerPanel, canUseStudio } from './lib/serviceAccess'
@@ -134,11 +134,11 @@ function ClanSectionTabs({ value, onChange, t }: {
  */
 const START_PLAYER_TAB: Tab | null = startParam === 'review' || startToMatches || startParam === 'quests' ? 'profile'
   : startParam === 'meta' || startParam === 'builder' ? 'decks'
-  : startParam === 'trainer' ? 'trainer'
+  : startParam === 'trainer' ? (RETIRED_TRAINER ? 'profile' : 'trainer')
   : startParam === 'challenge' || startParam === 'duel' ? 'play'
   : null
 const START_DECKS: DecksSection | undefined = startParam === 'meta' ? 'meta' : startParam === 'builder' ? 'pick' : undefined
-const START_PLAY: PlaySection | undefined = startParam === 'duel' ? 'duel' : startParam === 'challenge' ? 'challenge' : undefined
+const START_PLAY: PlaySection | undefined = startParam === 'duel' ? (RETIRED_DUELS ? 'challenge' : 'duel') : startParam === 'challenge' ? 'challenge' : undefined
 const START_MODE: AppMode = START_PLAYER_TAB ? 'player' : startParam === 'warprep' ? 'clan' : loadMode() ?? 'clan'
 const START_TAB: Tab = startChallengeCode ? 'creatorChallenge'
   : startParam === 'warprep' ? 'war'
@@ -462,7 +462,7 @@ export default function App() {
         { id: 'profile', icon: 'user', label: t.tabs.profile, badge: questsSeen ? undefined : 'dot' },
         { id: 'decks', icon: 'cards', label: t.tabs.decks },
         { id: 'trainer', icon: 'target', label: t.tabs.trainer, badge: plus && !hasPlus ? 'plus' : undefined },
-        { id: 'play', icon: 'ticket', label: t.tabs.play },
+        { id: 'play', icon: 'ticket', label: RETIRED_DUELS ? t.tabs.challenge : t.tabs.play },
       ]
       const more: BarTab<Tab> = { id: 'more', icon: 'gear', label: t.tabs.more }
       const clanTabs = [...withShop(clanBody.filter(shown), shop('pro')), more, ...owner]
@@ -619,7 +619,7 @@ export default function App() {
       const guestBody: BarTab<Tab>[] = [
         { id: 'war', icon: 'castle', label: t.tabs.clan },
         { id: 'profile', icon: 'user', label: t.tabs.me },
-        { id: 'play', icon: 'ticket', label: t.tabs.play },
+        { id: 'play', icon: 'ticket', label: RETIRED_DUELS ? t.tabs.challenge : t.tabs.play },
         { id: 'search', icon: 'search', label: t.tabs.search },
       ]
       const tabs: BarTab<Tab>[] = [...withShop(guestBody, guestShop), { id: 'more', icon: 'gear', label: t.tabs.more }]
