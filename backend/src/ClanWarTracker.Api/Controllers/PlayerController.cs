@@ -681,7 +681,8 @@ public class PlayerController(
             TotalDonations: info.TotalDonations,
             ChallengeMaxWins: info.ChallengeMaxWins,
             LastPathOfLegend: Pol(info.LastPathOfLegend),
-            Badges: info.Badges.Select(b => new BadgeDto(b.Name, b.Level, b.MaxLevel, b.Progress, b.Target, b.IconUrl)).ToList());
+            Badges: info.Badges.Select(b => new BadgeDto(b.Name, b.Level, b.MaxLevel, b.Progress, b.Target, b.IconUrl)).ToList(),
+            Achievements: info.Achievements.Select(a => new GameAchievementDto(a.Name, a.Stars, a.Value, a.Target, a.Info)).ToList());
 
         return Ok(profileDto);
     }

@@ -2403,6 +2403,13 @@ const ru = {
 
   prof: {
     changeAvatar: "Выбрать аватар",
+    openPath: "Открыть путь",
+    badges: "Значки",
+    masteryTitle: "Мастерство карт",
+    maxed: "максимум",
+    achievements: "Достижения",
+    achNames: { "Team Player": "Командный игрок", "Friend in Need": "Друг в беде (донат)", "Road to Glory": "Путь к славе", "Gatekeeper": "Привратник", "Tournament Rewards": "Турнирные награды", "Tournament Host": "Организатор турниров", "Tournament Player": "Участник турниров", "Challenge Streak": "Серия в испытаниях", "Practice with Friends": "Бои с друзьями", "Special Challenge": "Особое испытание", "Treasure Hunter": "Охотник за сокровищами" },
+    tiers: { "base": "", "champion": "", "ultimate": "Абсолютный чемпион", "top1000": "Топ-1000 мира", "top100": "Топ-100 мира", "top10": "Легенда · топ-10 мира" },
     avatarLead: "Персонаж появится у твоего имени в составе, рейтинге и на картинках бота в чате.",
     level: "Уровень",
     member: "Участник",
@@ -5022,6 +5029,13 @@ const uk: Translations = {
 
   prof: {
     changeAvatar: "Обрати аватар",
+    openPath: "Відкрити шлях",
+    badges: "Значки",
+    masteryTitle: "Майстерність карт",
+    maxed: "максимум",
+    achievements: "Досягнення",
+    achNames: { "Team Player": "Командний гравець", "Friend in Need": "Друг у біді (донат)", "Road to Glory": "Шлях до слави", "Gatekeeper": "Воротар", "Tournament Rewards": "Турнірні нагороди", "Tournament Host": "Організатор турнірів", "Tournament Player": "Учасник турнірів", "Challenge Streak": "Серія у випробуваннях", "Practice with Friends": "Бої з друзями", "Special Challenge": "Особливе випробування", "Treasure Hunter": "Мисливець за скарбами" },
+    tiers: { "base": "", "champion": "", "ultimate": "Абсолютний чемпіон", "top1000": "Топ-1000 світу", "top100": "Топ-100 світу", "top10": "Легенда · топ-10 світу" },
     avatarLead: "Персонаж зʼявиться біля твого імені у складі, рейтингу та на картинках бота в чаті.",
     level: "Рівень",
     member: "Учасник",
@@ -7639,6 +7653,13 @@ const en: Translations = {
 
   prof: {
     changeAvatar: "Choose avatar",
+    openPath: "Open the path",
+    badges: "Badges",
+    masteryTitle: "Card mastery",
+    maxed: "maxed",
+    achievements: "Achievements",
+    achNames: { "Team Player": "Team Player", "Friend in Need": "Friend in Need", "Road to Glory": "Road to Glory", "Gatekeeper": "Gatekeeper", "Tournament Rewards": "Tournament Rewards", "Tournament Host": "Tournament Host", "Tournament Player": "Tournament Player", "Challenge Streak": "Challenge Streak", "Practice with Friends": "Practice with Friends", "Special Challenge": "Special Challenge", "Treasure Hunter": "Treasure Hunter" },
+    tiers: { "base": "", "champion": "", "ultimate": "Ultimate Champion", "top1000": "World top 1000", "top100": "World top 100", "top10": "Legend · world top 10" },
     avatarLead: "The character shows next to your name in the roster, rating and the bot’s pictures in chat.",
     level: "Level",
     member: "Member",

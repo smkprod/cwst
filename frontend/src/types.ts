@@ -504,6 +504,16 @@ export interface PlayerProfile {
   challengeMaxWins?: number
   lastPathOfLegend?: PathOfLegend | null
   badges?: PlayerBadge[] | null
+  achievements?: GameAchievement[] | null
+}
+
+/** Достижение из игры: до трёх звёзд. */
+export interface GameAchievement {
+  name: string
+  stars: number
+  value: number
+  target: number
+  info: string | null
 }
 
 /** Значок профиля из игры. */

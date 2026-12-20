@@ -166,7 +166,11 @@ public record PlayerProfileDto(
     int TotalDonations = 0,
     int ChallengeMaxWins = 0,
     PathOfLegendDto? LastPathOfLegend = null,
-    List<BadgeDto>? Badges = null);
+    List<BadgeDto>? Badges = null,
+    List<GameAchievementDto>? Achievements = null);
+
+/// <summary>Достижение из игры.</summary>
+public record GameAchievementDto(string Name, int Stars, int Value, int Target, string? Info);
 
 /// <summary>Значок профиля из игры.</summary>
 public record BadgeDto(string Name, int Level, int MaxLevel, int Progress, int Target, string? IconUrl);

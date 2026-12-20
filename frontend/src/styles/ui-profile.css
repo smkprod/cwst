@@ -127,3 +127,133 @@
   .ph-card, .ph-bg, .ph-spark, .ph-avatar-ring, .ph-level::after, .ph-trophy-ico, .ph-best-bar i, .ph-stat, .ph-ranked::after, .ph-ranked-crown,
   .ld-step, .ld-next, .ld-me, .bd-tile { animation: none; }
 }
+
+/* ===== Оформление по рангу: с Абсолютного чемпиона шапка меняется ===== */
+.ph-title { justify-self: start; margin-top: 2px; padding: 2px 10px; border-radius: 999px; font-size: 11px; font-weight: 900; letter-spacing: 0.4px;
+  text-transform: uppercase; color: #2a1200; background: linear-gradient(90deg, #ffe08a, #ffb938); box-shadow: 0 0 14px rgba(255, 200, 61, 0.5); }
+.ph-crown { position: absolute; left: 50%; top: -18px; transform: translateX(-50%) rotate(-8deg); font-size: 26px; z-index: 2;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5)); animation: phCrown 3s ease-in-out infinite; }
+@keyframes phCrown { 50% { transform: translateX(-50%) rotate(6deg) translateY(-3px); } }
+@property --ph-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@keyframes phBorder { to { --ph-a: 360deg; } }
+/* Переливающаяся рамка: градиент на border-box, внутренность закрывает фон шапки */
+.ph-tier-ultimate, .ph-tier-top1000, .ph-tier-top100, .ph-tier-top10 { border: 2px solid transparent;
+  background: conic-gradient(from var(--ph-a), #ffd36b, #ff5a9e, #8a7dff, #4fc3ff, #4be08a, #ffd36b) border-box; animation: phIn 0.6s cubic-bezier(0.2, 1, 0.3, 1) both, phBorder 5s linear infinite; }
+.ph-tier-ultimate { background: conic-gradient(from var(--ph-a), #ffd36b, #b14cff, #ff9a3d, #b14cff, #ffd36b) border-box; }
+
+/* Чемпионские лиги: тёплое золото */
+.ph-tier-champion { border-color: rgba(255, 170, 60, 0.55); }
+.ph-tier-champion .ph-veil { background: linear-gradient(180deg, rgba(60, 28, 6, 0.5), rgba(18, 12, 30, 0.9) 50%, rgba(10, 10, 26, 0.97)); }
+/* Абсолютный чемпион: королевский фиолет с золотом */
+.ph-tier-ultimate { box-shadow: 0 18px 44px rgba(177, 76, 255, 0.35), 0 0 0 1px rgba(255, 211, 107, 0.2); }
+.ph-tier-ultimate .ph-veil { background: radial-gradient(120% 80% at 80% 0%, rgba(177, 76, 255, 0.45), transparent 60%),
+  linear-gradient(180deg, rgba(40, 12, 70, 0.55), rgba(20, 10, 44, 0.9) 50%, rgba(12, 8, 30, 0.97)); }
+.ph-tier-ultimate .ph-trophies, .ph-tier-top1000 .ph-trophies, .ph-tier-top100 .ph-trophies, .ph-tier-top10 .ph-trophies {
+  background: linear-gradient(135deg, rgba(177, 76, 255, 0.28), rgba(255, 200, 61, 0.12)); border-color: rgba(214, 160, 255, 0.45); }
+/* Топ мира: призма, больше искр */
+.ph-tier-top1000 .ph-veil, .ph-tier-top100 .ph-veil, .ph-tier-top10 .ph-veil {
+  background: radial-gradient(120% 80% at 80% 0%, rgba(79, 195, 255, 0.35), transparent 60%), radial-gradient(90% 60% at 0% 100%, rgba(255, 90, 158, 0.3), transparent 60%),
+  linear-gradient(180deg, rgba(14, 18, 50, 0.5), rgba(10, 12, 34, 0.9) 50%, rgba(8, 8, 24, 0.97)); }
+.ph-tier-top10 .ph-name, .ph-tier-top100 .ph-name { background: linear-gradient(90deg, #fff, #ffe08a, #ff9ad1, #fff); background-size: 200% auto;
+  -webkit-background-clip: text; background-clip: text; color: transparent; animation: phText 4s linear infinite; }
+@keyframes phText { to { background-position: 200% center; } }
+.ph-tier-ultimate .ph-spark, .ph-tier-top1000 .ph-spark, .ph-tier-top100 .ph-spark, .ph-tier-top10 .ph-spark { background: #fff; box-shadow: 0 0 14px 4px rgba(214, 160, 255, 0.8); }
+
+/* ===== Карточка Пути легенд ===== */
+.ph-ranked { flex-direction: column; align-items: stretch; gap: 10px; }
+.ph-ranked-row { display: flex; align-items: center; gap: 12px; }
+.ph-ranked-emblem { flex-shrink: 0; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45)); animation: phBob 3.4s ease-in-out infinite; }
+.ph-ranked-go { align-self: flex-end; }
+.ph-ranked-top { background: radial-gradient(120% 120% at 0% 0%, rgba(255, 200, 61, 0.28), transparent 55%), radial-gradient(100% 100% at 100% 100%, rgba(177, 76, 255, 0.4), transparent 60%), linear-gradient(135deg, #2a1650, #141a3c);
+  border-color: rgba(255, 211, 107, 0.55); }
+
+/* Эмблема лиги */
+.lg-emblem { display: block; overflow: visible; }
+.lg-dim { filter: grayscale(0.85) brightness(0.55); opacity: 0.75; }
+.lg-ultimate:not(.lg-dim) { filter: drop-shadow(0 0 10px rgba(255, 211, 107, 0.7)); animation: lgGlow 2.6s ease-in-out infinite; }
+@keyframes lgGlow { 50% { filter: drop-shadow(0 0 18px rgba(214, 160, 255, 0.9)); } }
+
+/* Мини-путь в карточке */
+.pr-strip { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 2px; padding: 8px 4px 2px; }
+.pr-strip::before { content: ''; position: absolute; left: 12px; right: 12px; bottom: 14px; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, 0.12); }
+.pr-strip-item { position: relative; display: grid; place-items: center; animation: phIn 0.5s cubic-bezier(0.2, 1, 0.3, 1) both; }
+.pr-strip-item.cur { transform: translateY(-4px); filter: drop-shadow(0 0 10px rgba(255, 211, 107, 0.7)); }
+
+/* ===== Путь легенд: дорога ===== */
+.pr-sheet { max-height: 90vh; display: flex; flex-direction: column; }
+.pr-now { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; margin-bottom: 8px;
+  background: linear-gradient(135deg, rgba(177, 76, 255, 0.25), rgba(79, 195, 255, 0.12)); }
+.pr-now span { display: grid; }
+.pr-now b { font-size: 16px; }
+.pr-now small { font-size: 12.5px; color: #ffe08a; font-weight: 700; }
+.pr-scroll { flex: 1; min-height: 0; overflow-y: auto; margin: 0 -16px; padding: 0 16px; border-radius: 18px;
+  background: radial-gradient(80% 40% at 50% 0%, rgba(255, 90, 158, 0.18), transparent 70%), radial-gradient(80% 40% at 50% 100%, rgba(79, 195, 255, 0.14), transparent 70%),
+  linear-gradient(180deg, #120c2c, #0c1430); }
+.pr-road { position: relative; }
+.pr-svg { position: absolute; inset: 0; overflow: visible; }
+.pr-base { fill: none; stroke: rgba(255, 255, 255, 0.12); stroke-width: 14; stroke-linecap: round; }
+.pr-glow { fill: none; stroke: url(#prGold); stroke-width: 8; stroke-linecap: round; filter: drop-shadow(0 0 6px rgba(255, 200, 61, 0.8));
+  stroke-dasharray: 6000; stroke-dashoffset: 6000; animation: prDraw 1.6s ease-out 0.3s forwards; }
+@keyframes prDraw { to { stroke-dashoffset: 0; } }
+.pr-node { position: absolute; transform: translate(-50%, -50%); display: grid; place-items: center; animation: prPop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+@keyframes prPop { from { opacity: 0; transform: translate(-50%, -50%) scale(0.4); } }
+.pr-here .lg-emblem { filter: drop-shadow(0 0 16px rgba(255, 211, 107, 0.9)); }
+.pr-next .lg-emblem { animation: prNext 1.8s ease-in-out infinite; }
+@keyframes prNext { 50% { transform: scale(1.08); filter: drop-shadow(0 0 12px rgba(127, 240, 176, 0.8)); } }
+.pr-globe { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; font-size: 24px; color: #fff;
+  background: radial-gradient(circle at 30% 30%, #4fc3ff, #2340b8); box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.15), 0 8px 18px rgba(0, 0, 0, 0.5); }
+.pr-globe b { position: absolute; bottom: -6px; padding: 1px 6px; border-radius: 999px; font-size: 10px; background: #0c1430; border: 1px solid rgba(255, 255, 255, 0.25); }
+.pr-world.pr-done .pr-globe { background: radial-gradient(circle at 30% 30%, #ffe08a, #d1840f); }
+.pr-world:not(.pr-done):not(.pr-next) .pr-globe { filter: grayscale(0.7) brightness(0.6); }
+.pr-label { position: absolute; top: 50%; transform: translateY(-50%); width: 132px; display: grid; gap: 1px; }
+.pr-label-r { left: calc(100% + 10px); }
+.pr-label-l { right: calc(100% + 10px); text-align: right; }
+.pr-label b { font-size: 13px; line-height: 1.15; }
+.pr-label small { font-size: 11px; color: var(--text-muted, #9aa3c7); }
+.pr-label em { font-style: normal; justify-self: start; margin-top: 2px; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 900; background: #4be08a; color: #0c2a1a; }
+.pr-label-l em { justify-self: end; }
+.pr-node:not(.pr-done):not(.pr-next) .pr-label { opacity: 0.55; }
+.pr-done .pr-label b { color: #ffe08a; }
+.pr-me { position: absolute; top: -20px; right: -16px; width: 32px; height: 32px; border-radius: 50%; overflow: hidden; display: grid; place-items: center;
+  background: #1b2f63; box-shadow: 0 0 0 2px #ffc83d, 0 6px 14px rgba(0, 0, 0, 0.5); animation: ldHop 1.6s ease-in-out infinite; z-index: 2; }
+.pr-me img { width: 100%; height: 100%; object-fit: cover; }
+.pr-start { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); font-size: 12.5px; color: #cfe2ff; font-weight: 700; white-space: nowrap; }
+
+/* ===== Значки из игры ===== */
+.bd-title-ico { font-size: 20px; }
+.bd-row .bd-tile { width: 112px; }
+.bd-ico { position: relative; width: 64px; height: 64px; }
+.bd-ico::before { content: ''; position: absolute; inset: -6px; border-radius: 50%; background: radial-gradient(circle, rgba(79, 195, 255, 0.28), transparent 70%); }
+.bd-max .bd-ico::before { background: radial-gradient(circle, rgba(255, 200, 61, 0.45), transparent 70%); animation: bdGlow 2.4s ease-in-out infinite; }
+@keyframes bdGlow { 50% { transform: scale(1.12); opacity: 0.7; } }
+.bd-ico img { position: relative; }
+.bd-lvl-chip { position: absolute; right: -4px; bottom: -2px; min-width: 20px; height: 20px; padding: 0 5px; display: grid; place-items: center;
+  border-radius: 999px; font-size: 11px; font-weight: 900; background: linear-gradient(180deg, #6aa7ff, #3157d8); color: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45); }
+.bd-max .bd-lvl-chip { background: linear-gradient(180deg, #ffe08a, #d1840f); color: #2a1200; }
+.bd-done { font-size: 10.5px; font-weight: 900; text-transform: uppercase; color: #ffc83d; }
+.bd-sub { display: block; margin: 12px 0 6px; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-muted, #9aa3c7); }
+.bd-mastery { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.bd-m { aspect-ratio: 1; display: grid; place-items: center; border-radius: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08);
+  animation: phIn 0.4s ease both; }
+.bd-m img { width: 86%; height: 86%; object-fit: contain; }
+.bd-m-max { border-color: rgba(255, 200, 61, 0.5); background: rgba(255, 200, 61, 0.1); }
+
+/* Достижения */
+.ac-total { font-size: 13px; font-weight: 900; color: #ffc83d; }
+.ac-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ac-list li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07); animation: phIn 0.45s cubic-bezier(0.2, 1, 0.3, 1) both; }
+.ac-stars { display: flex; gap: 1px; font-size: 15px; flex-shrink: 0; }
+.ac-stars i { font-style: normal; color: rgba(255, 255, 255, 0.18); }
+.ac-stars i.on { color: #ffc83d; text-shadow: 0 0 8px rgba(255, 200, 61, 0.6); }
+.ac-body { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.ac-body b { font-size: 13.5px; }
+.ac-body small { font-size: 11.5px; color: var(--text-muted, #9aa3c7); }
+.ac-val { font-size: 13px; font-weight: 900; white-space: nowrap; }
+.ac-val small { font-weight: 600; color: var(--text-muted, #9aa3c7); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ph-crown, .ph-name, .ph-tier-ultimate, .ph-tier-top1000, .ph-tier-top100, .ph-tier-top10, .ph-ranked-emblem, .lg-ultimate, .pr-strip-item, .pr-glow, .pr-node, .pr-next .lg-emblem, .pr-me,
+  .bd-max .bd-ico::before, .bd-m, .ac-list li { animation: none; }
+  .pr-glow { stroke-dashoffset: 0; }
+}

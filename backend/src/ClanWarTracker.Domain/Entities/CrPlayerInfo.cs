@@ -41,6 +41,19 @@ public class CrPlayerInfo
 
     /// <summary>Значки игры: годы в игре, 12 побед в испытаниях, мастерство и т.д.</summary>
     public List<CrBadge> Badges { get; set; } = [];
+
+    /// <summary>Достижения игры (раздел «Достижения»): до трёх звёзд каждое.</summary>
+    public List<CrAchievement> Achievements { get; set; } = [];
+}
+
+/// <summary>Достижение из игры: звёзды, прогресс и что нужно сделать.</summary>
+public class CrAchievement
+{
+    public required string Name { get; set; }
+    public int Stars { get; set; }
+    public int Value { get; set; }
+    public int Target { get; set; }
+    public string? Info { get; set; }
 }
 
 /// <summary>Значок профиля из игры (раздел «Значки»).</summary>
