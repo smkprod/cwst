@@ -52,6 +52,7 @@ import { MyWarDecksCard } from './components/WarPrep'
 import { AdventBanner } from './components/Advent'
 import { ClanFunCard } from './components/ClanFun'
 import { ProfileHero } from './components/ProfileHero'
+import { ClanHero } from './components/ClanHero'
 import { PlayerLooksCard } from './components/PlayerLooksCard'
 import { ClanChallengeCard } from './components/ClanChallenge'
 import { Showcase } from './components/Showcase'
@@ -451,7 +452,7 @@ export default function App() {
       const clanBody: BarTab<Tab>[] = [
         { id: 'war', icon: 'swords', label: t.tabs.war },
         { id: 'hq', icon: 'crown', label: t.tabs.hq, badge: plus && !hasPro ? 'pro' : undefined },
-        { id: 'roster', icon: 'users', label: t.tabs.roster },
+        { id: 'roster', icon: 'castle', label: t.tabs.clan },
         { id: 'rating', icon: 'trophy', label: t.tabs.rating },
       ]
       const playerBody: BarTab<Tab>[] = [
@@ -465,7 +466,7 @@ export default function App() {
       // Спрятанные клановые вкладки - ссылками в «Ещё», иначе до них не дойти
       const allClanLinks: MoreLink[] = [
         { id: 'hq', icon: 'crown', tone: 'gold', title: t.tabs.hq, hint: t.clanPro.hqLead },
-        { id: 'roster', icon: 'users', tone: 'blue', title: t.tabs.roster, hint: t.more.rosterHint },
+        { id: 'roster', icon: 'castle', tone: 'blue', title: t.tabs.clan, hint: t.more.rosterHint },
         { id: 'rating', icon: 'trophy', tone: 'gold', title: t.tabs.rating, hint: t.more.ratingHint },
       ]
       const clanLinks = allClanLinks.filter(l => hidden.has(l.id as MenuTab))
@@ -538,6 +539,7 @@ export default function App() {
             {tab === 'hq' && <ClanHqView />}
             {tab === 'roster' && (
               <div className="fade-in">
+                <ClanHero status={data} />
                 {canManage && (
                   <InviteUnlinkedCard unlinked={data.players.filter(p => !p.isLinked).length} hasChat={data.hasChat !== false} />
                 )}

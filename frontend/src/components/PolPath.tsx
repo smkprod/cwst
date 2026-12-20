@@ -55,27 +55,34 @@ export function LeagueEmblem({ n, size = 56, dim = false }: { n: number; size?: 
   )
 }
 
-type Node = { key: string; kind: 'league' | 'world'; league?: number; rank?: number; title: string; sub: string; done: boolean; need: number | null }
+export type RoadNode = { key: string; title: string; sub?: string; done: boolean; need?: string | null; emblem: (state: { here: boolean; next: boolean }) => React.ReactNode }
 
 /** Узлы пути: 10 лиг, а в высшей лиге - ещё места в мире до топ-1. */
-function buildNodes(l: PlayerLadder, s: P): Node[] {
-  const nodes: Node[] = Array.from({ length: TOP_LEAGUE }, (_, i) => i + 1).map(n => ({
-    key: `l${n}`, kind: 'league' as const, league: n, title: leagueName(n, s), sub: '', done: n <= l.league, need: null,
+function buildNodes(l: PlayerLadder, s: P): RoadNode[] {
+  const nodes: RoadNode[] = Array.from({ length: TOP_LEAGUE }, (_, i) => i + 1).map(n => ({
+    key: `l${n}`, title: leagueName(n, s), done: n <= l.league,
+    emblem: ({ here, next }) => <LeagueEmblem n={n} size={here ? 62 : 48} dim={n > l.league && !next} />,
   }))
   for (const st of [...l.steps].sort((a, b) => b.rank - a.rank))
-    nodes.push({ key: `r${st.rank}`, kind: 'world', rank: st.rank, title: st.rank === 1 ? s.top1 : s.topN.replace('{n}', fmt(st.rank)),
-      sub: `${fmt(st.rating)} ${s.ratingShort}`, done: st.reached, need: l.league >= TOP_LEAGUE ? st.need : null })
+    nodes.push({ key: `r${st.rank}`, title: st.rank === 1 ? s.top1 : s.topN.replace('{n}', fmt(st.rank)),
+      sub: `${fmt(st.rating)} ${s.ratingShort}`, done: st.reached,
+      need: l.league >= TOP_LEAGUE && st.need ? `+${fmt(st.need)} ${s.ratingShort}` : null,
+      emblem: () => <span className={`pr-globe ${st.reached ? 'pr-globe-on' : ''}`}>{st.rank === 1 ? '👑' : <><Icon name="globe" size={18} /><b>{st.rank}</b></>}</span> })
   return nodes
 }
 
 const ROW = 104
 
-/** Путь легенд дорогой: снизу первая лига, вверху - топ-1 мира; пройденное светится, игрок стоит на своём месте. */
+/** Путь легенд дорогой: снизу первая лига, вверху - топ-1 мира. */
 export function PolRoad({ ladder, avatar, s }: { ladder: PlayerLadder; avatar: string | null; s: P }) {
   const nodes = useMemo(() => buildNodes(ladder, s), [ladder, s])
+  return <Road nodes={nodes} avatar={avatar} startText={s.climbStart} />
+}
+
+/** Дорога-зигзаг: пройденное светится, игрок стоит на своём месте, следующая точка пульсирует. */
+export function Road({ nodes, avatar, startText, marker }: { nodes: RoadNode[]; avatar: string | null; startText: string; marker?: React.ReactNode }) {
   const current = nodes.reduce((acc, n, i) => (n.done ? i : acc), -1)
   const height = nodes.length * ROW + 40
-  // Зигзаг: узлы ходят слева направо, как тропа в игре
   const pts = nodes.map((_, i) => ({ x: 50 + Math.sin(i * 1.15) * 30, y: height - 40 - i * ROW }))
   const curve = (upto: number) => pts.slice(0, upto + 1).reduce((acc, p, i, arr) => {
     if (i === 0) return `M ${p.x} ${p.y}`
@@ -88,10 +95,10 @@ export function PolRoad({ ladder, avatar, s }: { ladder: PlayerLadder; avatar: s
   const done = current > 0 ? curve(current) : null
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    // Сразу к своему месту: смотреть на путь интереснее с того, где стоишь
     const el = box.current?.querySelector('.pr-here') as HTMLElement | null
     el?.scrollIntoView({ block: 'center', behavior: 'smooth' })
   }, [])
+  const me = marker ?? (avatar ? <img src={`/av/${avatar}.webp`} alt="" /> : <Icon name="user" size={16} />)
 
   return (
     <div className="pr-road" ref={box} style={{ height }}>
@@ -108,21 +115,19 @@ export function PolRoad({ ladder, avatar, s }: { ladder: PlayerLadder; avatar: s
         const here = i === current
         const next = i === current + 1
         return (
-          <div key={n.key} className={`pr-node ${n.done ? 'pr-done' : ''} ${here ? 'pr-here' : ''} ${next ? 'pr-next' : ''} ${n.kind === 'world' ? 'pr-world' : ''}`}
+          <div key={n.key} className={`pr-node ${n.done ? 'pr-done' : ''} ${here ? 'pr-here' : ''} ${next ? 'pr-next' : ''}`}
             style={{ left: `${pts[i].x}%`, top: pts[i].y, animationDelay: `${0.04 * i}s` }}>
-            {n.kind === 'league'
-              ? <LeagueEmblem n={n.league!} size={here ? 62 : 48} dim={!n.done && !next} />
-              : <span className="pr-globe">{n.rank === 1 ? '👑' : <><Icon name="globe" size={18} /><b>{n.rank}</b></>}</span>}
-            {here && <span className="pr-me">{avatar ? <img src={`/av/${avatar}.webp`} alt="" /> : <Icon name="user" size={16} />}</span>}
+            {n.emblem({ here, next })}
+            {here && <span className="pr-me">{me}</span>}
             <span className={`pr-label ${pts[i].x > 50 ? 'pr-label-l' : 'pr-label-r'}`}>
               <b>{n.title}</b>
               {n.sub && <small>{n.sub}</small>}
-              {next && n.need !== null && n.need > 0 && <em>+{fmt(n.need)} {s.ratingShort}</em>}
+              {next && n.need && <em>{n.need}</em>}
             </span>
           </div>
         )
       })}
-      {current < 0 && <div className="pr-start">{s.climbStart}</div>}
+      {current < 0 && <div className="pr-start">{startText}</div>}
     </div>
   )
 }
