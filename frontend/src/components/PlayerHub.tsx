@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import { RETIRED_DUELS } from '../lib/menu'
 import { haptic } from '../lib/telegram'
 import { useT } from '../lib/i18n'
 import { markTrainerSeen } from '../lib/mode'
@@ -99,6 +100,8 @@ export function PlayHub({ initial }: { initial?: PlaySection }) {
   const { t } = useT()
   const [section, setSection] = useStored<PlaySection>('cwst_hub_play', initial ?? 'challenge', ['challenge', 'duel', 'tournament'])
   useEffect(() => { if (initial) setSection(initial) }, [initial]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Дуэли и турниры спрятаны - остаётся один челлендж, без переключателя
+  if (RETIRED_DUELS) return <div className="fade-in"><ChallengeView /></div>
   return (
     <div className="fade-in">
       <HubTabs value={section} onChange={setSection} items={[

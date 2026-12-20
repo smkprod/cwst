@@ -20,7 +20,7 @@ import { OPEN_TRAINER } from '../lib/trainer'
 import { OPEN_DECKS, useQuestsSeen } from '../lib/quests'
 import { QuestsCard } from './QuestsCard'
 import { Showcase } from './Showcase'
-import { hiddenTabs, moreInBar, withShop } from '../lib/menu'
+import { RETIRED_DUELS, hiddenTabs, moreInBar, withShop } from '../lib/menu'
 import type { MenuTab } from '../types'
 
 export type SoloTab = 'me' | 'decks' | 'trainer' | 'play' | 'clan' | 'more' | 'creatorChallenge' | 'shop'
@@ -124,7 +124,7 @@ export function ClanlessView({ reason = 'noClan', initialTab = 'me', meSection =
     { id: 'me', icon: 'user', label: t.tabs.profile, badge: questsSeen ? undefined : 'dot' },
     { id: 'decks', icon: 'cards', label: t.tabs.decks },
     { id: 'trainer', icon: 'target', label: t.tabs.trainer, badge: plus && !hasPlus ? 'plus' : undefined },
-    { id: 'play', icon: 'ticket', label: t.tabs.play },
+    { id: 'play', icon: 'ticket', label: RETIRED_DUELS ? t.tabs.challenge : t.tabs.play },
     { id: 'clan', icon: 'castle', label: t.clanless.tabClan },
   ]
   const shop: BarTab<SoloTab> | null = hidden.has('shop')

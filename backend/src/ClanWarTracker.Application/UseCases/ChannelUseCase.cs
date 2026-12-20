@@ -434,7 +434,8 @@ public partial class ChannelUseCase(
         if (local.Hour >= DailyHour && local.Hour < 23 && await OnAsync("daily", ct))
             await Auto($"daily:{local:yyyy-MM-dd}", () => BuildDailyAsync(now, ct));
 
-        if (local.DayOfWeek == DayOfWeek.Monday && local.Hour >= WeeklyHour && local.Hour < 20 && await OnAsync("weekly", ct))
+        // Недельный пост - итоги лиги 1×1; лига спрятана - и пост не нужен
+        if (!Retired.Duels && local.DayOfWeek == DayOfWeek.Monday && local.Hour >= WeeklyHour && local.Hour < 20 && await OnAsync("weekly", ct))
             await Auto($"weekly:{local:yyyy-MM-dd}", () => BuildWeeklyAsync(now, ct));
 
         if (await OnAsync("challenge", ct))
@@ -539,7 +540,7 @@ public partial class ChannelUseCase(
         }
 
         // Лига 1×1 за сутки
-        var dayDuels = (await duels.GetRecentAsync(300, ct))
+        var dayDuels = Retired.Duels ? [] : (await duels.GetRecentAsync(300, ct))
             .Where(d => d.FinishedUtc >= nowUtc.AddDays(-1))
             .ToList();
         if (dayDuels.Count > 0)

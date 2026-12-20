@@ -123,7 +123,9 @@ public class DailyQuestsUseCase(
         var h = Fnv($"{day}|{telegramUserId}");
         var easy = Easy[(int)(h % (uint)Easy.Length)];
         var hard = Hard[(int)(h / 7 % (uint)Hard.Length)];
-        var app = Apps[(int)(h / 49 % (uint)Apps.Length)];
+        // Тренажёр и фишки спрятаны - из заданий «в приложении» остаются колоды
+        var apps = Retired.Trainer ? [Decks] : Apps;
+        var app = apps[(int)(h / 49 % (uint)apps.Length)];
         return inClan && IsWarDay(day) ? [War, easy, app] : [easy, hard, app];
     }
 

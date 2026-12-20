@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import { RETIRED_TRAINER } from '../lib/menu'
 import { api } from '../lib/api'
 import { useT, type Translations } from '../lib/i18n'
 import { usePlusSheet, PLUS_CHANGED } from '../lib/plusSheet'
@@ -198,7 +199,7 @@ function Insight({ ins, t }: { ins: DashboardInsight; t: Translations }) {
         <b>{title}</b>
         <span className="pd-ins-why"><em>{s.why}:</em> {why}</span>
         {tip && <span className="pd-ins-fix"><em>{s.fix}:</em> {tip.steps[1] ?? tip.title}</span>}
-        {tip && isTipId(ins.tip) && (
+        {tip && isTipId(ins.tip) && !RETIRED_TRAINER && (
           <div className="pd-ins-btns">
             <button className="btn-mini pd-ins-btn" onClick={() => openTip(ins.tip!)}><GameIcon name="play" size={16} /> {s.watchTip}</button>
             {puzzleForTip(ins.tip) && (
