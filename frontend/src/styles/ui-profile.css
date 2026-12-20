@@ -203,8 +203,8 @@
 .pr-globe { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; font-size: 24px; color: #fff;
   background: radial-gradient(circle at 30% 30%, #4fc3ff, #2340b8); box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.15), 0 8px 18px rgba(0, 0, 0, 0.5); }
 .pr-globe b { position: absolute; bottom: -6px; padding: 1px 6px; border-radius: 999px; font-size: 10px; background: #0c1430; border: 1px solid rgba(255, 255, 255, 0.25); }
-.pr-world.pr-done .pr-globe { background: radial-gradient(circle at 30% 30%, #ffe08a, #d1840f); }
-.pr-world:not(.pr-done):not(.pr-next) .pr-globe { filter: grayscale(0.7) brightness(0.6); }
+.pr-globe-on { background: radial-gradient(circle at 30% 30%, #ffe08a, #d1840f); }
+.pr-node:not(.pr-done):not(.pr-next) .pr-globe { filter: grayscale(0.7) brightness(0.6); }
 .pr-label { position: absolute; top: 50%; transform: translateY(-50%); width: 132px; display: grid; gap: 1px; }
 .pr-label-r { left: calc(100% + 10px); }
 .pr-label-l { right: calc(100% + 10px); text-align: right; }
@@ -257,3 +257,47 @@
   .bd-max .bd-ico::before, .bd-m, .ac-list li { animation: none; }
   .pr-glow { stroke-dashoffset: 0; }
 }
+
+/* ===== Страница клана ===== */
+.ch-emblem { position: relative; padding: 0; border: 0; background: none; cursor: pointer; flex-shrink: 0;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.5)); animation: phBob 3.6s ease-in-out infinite; }
+.ch-emblem .ph-crown { top: -20px; }
+.ch-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+.ch-chips em { font-style: normal; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); color: #dfe8ff; }
+.ch-chips .ch-league { background: linear-gradient(90deg, #ffe08a, #ffb938); color: #2a1200; }
+.ch-trophies { width: 100%; border: 1px solid rgba(255, 200, 61, 0.3); font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.ch-desc { margin: 12px 0 0; padding: 10px 12px; border-radius: 14px; font-size: 13px; line-height: 1.45; color: #dfe8ff; white-space: pre-line;
+  background: rgba(255, 255, 255, 0.06); border-left: 3px solid #ffc83d; }
+.ch-tier-legend .ph-veil { background: radial-gradient(120% 80% at 80% 0%, rgba(177, 76, 255, 0.45), transparent 60%),
+  linear-gradient(180deg, rgba(40, 12, 70, 0.55), rgba(20, 10, 44, 0.9) 50%, rgba(12, 8, 30, 0.97)); }
+.ch-me { font-size: 20px; }
+
+.ch-weeks { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 6px; }
+.ch-week { position: relative; display: grid; justify-items: center; gap: 1px; padding: 8px 2px; border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08); animation: phIn 0.45s cubic-bezier(0.2, 1, 0.3, 1) both; }
+.ch-week b { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; font-size: 14px; font-weight: 900; background: rgba(255, 255, 255, 0.12); }
+.ch-week i { position: absolute; top: 2px; right: 3px; font-style: normal; font-size: 10px; }
+.ch-week small { font-size: 10.5px; font-weight: 800; }
+.ch-week small.up { color: #7ff0b0; }
+.ch-week small.down { color: #ff8a8a; }
+.ch-p1 { border-color: rgba(255, 200, 61, 0.5); background: rgba(255, 200, 61, 0.12); }
+.ch-p1 b { background: linear-gradient(180deg, #ffe08a, #d1840f); color: #2a1200; box-shadow: 0 0 12px rgba(255, 200, 61, 0.6); }
+.ch-p2 b { background: linear-gradient(180deg, #f2f5fa, #9aa6b8); color: #1b2030; }
+.ch-p3 b { background: linear-gradient(180deg, #f0b27a, #a3592a); color: #2a1200; }
+
+.ch-podium { display: grid; grid-template-columns: 1fr 1.15fr 1fr; align-items: end; gap: 8px; }
+.ch-pod { display: grid; justify-items: center; gap: 4px; text-align: center; animation: prPopUp 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) both; min-width: 0; }
+@keyframes prPopUp { from { opacity: 0; transform: translateY(20px); } }
+.ch-pod b { font-size: 13px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ch-pod span { font-size: 12px; font-weight: 800; color: #ffc83d; }
+.ch-pod-av { display: grid; place-items: center; min-height: 52px; }
+.ch-pod-av .pl-avatar { margin: 0; box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.3); }
+.ch-pod-1 .ch-pod-av .pl-avatar { box-shadow: 0 0 0 3px #ffc83d, 0 0 20px rgba(255, 200, 61, 0.55); }
+.ch-pod-bar { display: grid; place-items: center; width: 100%; border-radius: 12px 12px 4px 4px; font-style: normal; font-size: 20px; font-weight: 900;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.04)); }
+.ch-pod-1 .ch-pod-bar { height: 70px; background: linear-gradient(180deg, rgba(255, 200, 61, 0.45), rgba(255, 200, 61, 0.08)); }
+.ch-pod-2 .ch-pod-bar { height: 50px; }
+.ch-pod-3 .ch-pod-bar { height: 36px; }
+@media (prefers-reduced-motion: reduce) { .ch-emblem, .ch-week, .ch-pod { animation: none; } }
+.ch-pod-av .pl-avatar { width: 50px; height: 50px; }
+.ch-pod-1 .ch-pod-av .pl-avatar { width: 66px; height: 66px; }
